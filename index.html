@@ -3808,7 +3808,8 @@ async def review_contract(text: str):
   [Alert] ─► Check logs ─► Spot unusual error ─► Check recent deploys
                 ▲                                       │
                 └────── add clue to working context ◄───┘
-                                                        └─► Root cause found`
+                                                        └─► Root cause found`,
+  imgs: [{ src: "./images/patterns/08-autonomous-agent-decisions.jpg", alt: "Autonomous agent chooses action, tools, and when to stop" }, { src: "./images/patterns/09-autonomous-agent-non-deterministic-runs.jpg", alt: "Different runs take different paths to a similar outcome" }, { src: "./images/patterns/10-agent-loop-basics.jpg", alt: "The agent loop: takes an action, sees the result, decides what is next" }, { src: "./images/patterns/11-agent-loop-working-context.jpg", alt: "Working context accumulates Result 1, Result 2, Latest result" }, { src: "./images/patterns/12-agent-loop-stopping-criteria.jpg", alt: "Agent loop exits on Task complete or Stopping criteria" }, { src: "./images/patterns/13-agent-loop-context-filling.jpg", alt: "Working context filling up across steps 1 to 5" }, { src: "./images/patterns/14-agent-loop-context-summarization.jpg", alt: "Older results summarized into working context to save space" }, { src: "./images/patterns/15-agent-framework-loop.jpg", alt: "You define model/instructions/tools; LangGraph or Agents SDK runs the loop" }]
 },
 { s:2, q:"What is the ReAct pattern? Give an example.",
   lead:"**ReAct = Reason + Act.** The model **writes its reasoning** about what to do next, **takes an action** (a tool call or lookup), **observes the result**, and repeats. It works best when **each observation decides the next step**.",
@@ -10974,7 +10975,8 @@ const G3 = [
   [Alert] ─► Check logs ─► Spot unusual error ─► Check recent deploys
                 ▲                                       │
                 └────── add clue to working context ◄───┘
-                                                        └─► Root cause found`
+                                                        └─► Root cause found`,
+  imgs: [{ src: "./images/patterns/08-autonomous-agent-decisions.jpg", alt: "Autonomous agent chooses action, tools, and when to stop" }, { src: "./images/patterns/09-autonomous-agent-non-deterministic-runs.jpg", alt: "Different runs take different paths to a similar outcome" }, { src: "./images/patterns/10-agent-loop-basics.jpg", alt: "The agent loop: takes an action, sees the result, decides what is next" }, { src: "./images/patterns/11-agent-loop-working-context.jpg", alt: "Working context accumulates Result 1, Result 2, Latest result" }, { src: "./images/patterns/12-agent-loop-stopping-criteria.jpg", alt: "Agent loop exits on Task complete or Stopping criteria" }, { src: "./images/patterns/13-agent-loop-context-filling.jpg", alt: "Working context filling up across steps 1 to 5" }, { src: "./images/patterns/14-agent-loop-context-summarization.jpg", alt: "Older results summarized into working context to save space" }, { src: "./images/patterns/15-agent-framework-loop.jpg", alt: "You define model/instructions/tools; LangGraph or Agents SDK runs the loop" }]
 },
 { s:2, q:"ReAct vs plan-and-execute",
   lead:"**ReAct** = a **detective following clues**: think → act → observe → repeat (debugging an incident). **Plan-and-execute** = a **to-do list**: plan the steps first, execute, update the plan (long tasks). **Combine them**: plan the big task, then ReAct each step.",

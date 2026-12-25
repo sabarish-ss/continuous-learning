@@ -3854,7 +3854,7 @@ Final Answer: Root cause is the v2.3 TLS change. Roll back payment-client.`,
   [Alert] ─► Think & Check logs ─► Observe unusual error
           ─► Think & Check recent deploys ─► Follow next clue
   (Each clue decides the next step; no upfront plan needed.)`,
-  imgs: [{ src: "./images/patterns/19-pattern-5-react-banner.jpg", alt: "Pattern 5 of 8: ReAct" }, { src: "./images/patterns/20-react-reason-act-loop.jpg", alt: "ReAct loop: Model reasons, Acts via tool call/lookup/retrieval, repeats" }]
+  imgs: [{ src: "./images/patterns/19-pattern-5-react-banner.jpg", alt: "Pattern 5 of 8: ReAct" }, { src: "./images/patterns/20-react-reason-act-loop.jpg", alt: "ReAct loop: Model reasons, Acts via tool call/lookup/retrieval, repeats" }, { src: "./images/patterns/21-react-paper-google-princeton.jpg", alt: "ReAct 2022 paper: Synergizing Reasoning and Acting in Language Models" }, { src: "./images/patterns/22-react-prod-incident-clues.jpg", alt: "ReAct production incident: checks logs, unusual error, recent deployments, next clue" }, { src: "./images/patterns/23-react-prod-incident-result.jpg", alt: "ReAct production incident full clue chain to Result" }]
 },
 { s:2, q:"What is the plan-and-execute pattern, and why is it needed for long tasks?",
   lead:"The agent **first writes a plan** (a to-do list) for the larger task, then **works through the steps**, tracking what's done and **updating the plan** as it learns. The plan is the **anchor** that stops it losing track.",
@@ -10997,7 +10997,7 @@ const G3 = [
   ef:String.raw`  Short Clue Hunt (ReAct)   ──► Prod incident: logs → error → deploys
   Long Multi-Step (Plan)    ──► Whole day / Claude Code to-do list
   Combined                  ──► Plan-Exec builds list; ReAct runs each step`,
-  imgs: [{ src: "./images/patterns/17-planning-fly-vs-before.jpg", alt: "Autonomous agent: planning on the fly vs planning before acting" }, { src: "./images/patterns/18-react-vs-plan-execute.jpg", alt: "ReAct vs Plan and Execute" }, { src: "./images/patterns/19-pattern-5-react-banner.jpg", alt: "Pattern 5 of 8: ReAct" }, { src: "./images/patterns/20-react-reason-act-loop.jpg", alt: "ReAct loop: Model reasons, Acts via tool call/lookup/retrieval, repeats" }]
+  imgs: [{ src: "./images/patterns/17-planning-fly-vs-before.jpg", alt: "Autonomous agent: planning on the fly vs planning before acting" }, { src: "./images/patterns/18-react-vs-plan-execute.jpg", alt: "ReAct vs Plan and Execute" }, { src: "./images/patterns/19-pattern-5-react-banner.jpg", alt: "Pattern 5 of 8: ReAct" }, { src: "./images/patterns/20-react-reason-act-loop.jpg", alt: "ReAct loop: Model reasons, Acts via tool call/lookup/retrieval, repeats" }, { src: "./images/patterns/21-react-paper-google-princeton.jpg", alt: "ReAct 2022 paper: Synergizing Reasoning and Acting in Language Models" }, { src: "./images/patterns/22-react-prod-incident-clues.jpg", alt: "ReAct production incident: checks logs, unusual error, recent deployments, next clue" }, { src: "./images/patterns/23-react-prod-incident-result.jpg", alt: "ReAct production incident full clue chain to Result" }]
 },
 { s:3, q:"Multiple agents ≠ a multi-agent system",
   lead:"**Multiple agents** = several agents doing **unrelated** tasks. A **multi-agent system** = agents working toward **one shared outcome**, where one agent's output **affects** another's work. Use one **only when a single agent provably fails**.",

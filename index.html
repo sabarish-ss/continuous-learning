@@ -10585,7 +10585,8 @@ const G2 = [
      │                   │
   one output        many possible outputs
      │                   │
-  unit tests ✓      evals + monitoring`
+  unit tests ✓      evals + monitoring`,
+  imgs: [{ src: "./images/evals/01-evals-overview-agenda.jpg", alt: "AI Evals overview agenda", cap: "What AI evals are, model vs product evals, 3 ways to build, and your first eval end to end." }, { src: "./images/evals/02-evals-number-one-skill.jpg", alt: "Evals: The #1 Skill in AI Engineering", cap: "Great AI builders don't just ship — they measure." }, { src: "./images/evals/03-evals-in-ai-system.jpg", alt: "Evaluations inside an AI system pipeline" }, { src: "./images/evals/04-deterministic-code-checks.jpg", alt: "Deterministic code checks", cap: "Traditional code is deterministic; pass/fail checks run fast and cheap." }, { src: "./images/evals/05-non-deterministic-outputs.jpg", alt: "Non-deterministic LLM outputs across runs", cap: "The same input can produce different outputs across runs — that's why evals exist." }]
 },
 { s:0, q:"Model evals vs product evals",
   lead:"**Model evals** = how smart a model is on public benchmarks (MMLU, LMArena). **Product evals** = whether **your** system works for **your** users, with your tools, data and rules. Benchmarks **shortlist**. Product evals **decide**.",
@@ -10602,7 +10603,8 @@ const G2 = [
   3 safety / readiness   ─┘
              │
              ▼
-  4 YOUR product evals   ← most of your time`
+  4 YOUR product evals   ← most of your time`,
+  imgs: [{ src: "./images/evals/06-model-evals-capabilities.jpg", alt: "Model evals: what the model is capable of" }, { src: "./images/evals/07-product-evals-support-agent.jpg", alt: "Product evals: your product context (policies, tools, KB, escalation, risk, users)" }, { src: "./images/evals/08-model-evals-as-filter.jpg", alt: "Use model evals only as a filtering mechanism before product evals", cap: "Use model evals only as a filtering mechanism, then run product evals on your real workflows." }]
 },
 { s:0, q:"The four words: evaluation, metric, rubric, benchmark",
   lead:"**Evaluation** is the whole process. A **metric** is one thing you measure. A **rubric** says what good and bad look like for that metric. A **benchmark** is the set of test cases you score.",
@@ -10691,7 +10693,8 @@ const G2 = [
   one clear cause? ── yes ──► fix, move on
              │ no (recurring)
              ▼
-  ⑤ metric + rubric   ⑥ expand → back to ②`
+  ⑤ metric + rubric   ⑥ expand → back to ②`,
+  imgs: [{ src: "./images/evals/11-five-step-eval-workflow.jpg", alt: "5-step eval workflow diagram" }]
 },
 { s:3, q:"Three ways to measure: code, LLM judge, human",
   lead:"**Code checks** for objective things (valid JSON, banned words, latency). **LLM judges** for subjective quality at scale. **Humans** as the gold standard, used to **calibrate** the judges. Use pass/fail, not 1–10.",
@@ -10707,7 +10710,8 @@ const G2 = [
       │ no
   need scale? ── no ──► HUMAN
       │ yes
-  LLM JUDGE ◄── calibrated on human labels`
+  LLM JUDGE ◄── calibrated on human labels`,
+  imgs: [{ src: "./images/evals/09-pass-fail-schema-check.jpg", alt: "Pass or fail schema check: Valid vs Not valid" }, { src: "./images/evals/10-ai-judge-definition.jpg", alt: "AI judge definition: an AI model judging the output of another AI model" }]
 },
 { s:4, q:"Production: from proving it to getting alerted",
   lead:"Before launch you **validate** on your dataset. After launch you **monitor**: you can't read every conversation, so you need to be **alerted when something breaks**, and feed those cases back.",

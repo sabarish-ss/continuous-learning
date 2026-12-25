@@ -12301,7 +12301,6 @@ const G14 = [
   (natural      (discover · invoke · structured results)      (executes)
    language)`,
   imgs: [
-    { src: "./images/mcp/03-agent-mcp-gmail-api.jpg", alt: "AI agent connecting to Gmail API via MCP", cap: "MCP standardizes the bridge between the AI model and the underlying API." },
     { src: "./images/mcp/04-security-auth-bridge.jpg", alt: "Security and authorization bridge in MCP", cap: "Every integration doesn't have to reinvent OAuth, API keys, and permissions." }
   ]
 },
@@ -12325,7 +12324,6 @@ const G14 = [
                        [ Gmail API ]`,
   imgs: [
     { src: "./images/mcp/05-mcp-architecture-map.jpg", alt: "MCP architecture overview map", cap: "1. Architecture  ·  2. Email example  ·  3. Lifecycle." },
-    { src: "./images/mcp/06-host-client-server-flow.jpg", alt: "Host, MCP Client, and MCP Server flow", cap: "Server → Client → Host: two hops back to the user." }
   ]
 },
 { s:1, q:"The Original MCP Lifecycle (2025)",
@@ -12387,7 +12385,6 @@ const G14 = [
   Req 1 ──► Server 1 (holds state)      Req 1 ──► Server 1 (self-contained)
   Req 2 ──► Server 7 (missing state ✗)  Req 2 ──► Server 7 (works ✓)`,
   imgs: [
-    { src: "./images/mcp/11-mcp-stateless-2026.jpg", alt: "MCP became stateless in 2026", cap: "Every MCP request is now self-contained at the protocol level." }
   ]
 },
 { s:3, q:"Multi-Round Trip Requests (MRTR)",
@@ -12423,7 +12420,6 @@ const G14 = [
        │
   Client ◄── Server: { status: "complete", result: ... }`,
   imgs: [
-    { src: "./images/mcp/12-mcp-tasks-overview.jpg", alt: "MCP Tasks for long-running work", cap: "Return a task handle instead of keeping requests open for hours." }
   ]
 },
 { s:4, q:"MCP Security & Enterprise Authorization",
@@ -12486,7 +12482,6 @@ const D14 = [
   ],
   f:String.raw`  Natural language ──► Agent ──► MCP ──► Underlying API ──► Action`,
   imgs: [
-    { src: "./images/mcp/03-agent-mcp-gmail-api.jpg", alt: "Agent to MCP to Gmail API" },
     { src: "./images/mcp/04-security-auth-bridge.jpg", alt: "MCP security and auth bridge" }
   ]
 },
@@ -12500,7 +12495,6 @@ const D14 = [
   f:String.raw`  Host (Codex) [Model + MCP Client] ◄──► Gmail MCP Server ◄──► Gmail API`,
   imgs: [
     { src: "./images/mcp/05-mcp-architecture-map.jpg", alt: "MCP architecture map" },
-    { src: "./images/mcp/06-host-client-server-flow.jpg", alt: "Host client server two-hop flow" }
   ]
 },
 { s:1, q:"What were the 4 steps of the original MCP lifecycle?",
@@ -12539,7 +12533,6 @@ const D14 = [
   ],
   f:String.raw`  Self-contained request ──► ANY MCP server instance ✓`,
   imgs: [
-    { src: "./images/mcp/11-mcp-stateless-2026.jpg", alt: "MCP became stateless in 2026" }
   ]
 },
 { s:3, q:"What are Multi-Round Trip Requests (MRTR), and why aren't they callbacks?",
@@ -12560,7 +12553,6 @@ const D14 = [
   ],
   f:String.raw`  Request ──► task_id (immediate) ──► poll status ──► final result`,
   imgs: [
-    { src: "./images/mcp/12-mcp-tasks-overview.jpg", alt: "MCP Tasks overview" }
   ]
 },
 { s:4, q:"What changed in MCP security and enterprise authorization?",

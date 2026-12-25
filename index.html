@@ -3410,7 +3410,8 @@ const D3 = [
                                                    └─► Company loses money
   Health Insurance Claim ──► Auto approve/deny? ──► Serious harm to
                                                     people & company
-  GOAL: Give just enough agency + human control for the stakes.`
+  GOAL: Give just enough agency + human control for the stakes.`,
+  imgs: [{ src: "./images/patterns/26-control-vs-agency-spectrum.jpg", alt: "Control vs Agency spectrum: 4 Workflows, 2 Autonomous agents, 2 Multiagent systems" }]
 },
 { s:0, q:"What are the three categories of AI systems on the agency–control spectrum?",
   lead:"**Workflows** (code defines the steps), **autonomous agents** (the model decides the next step and tools), and **multi-agent systems** (several agents coordinate toward one outcome). Agency and complexity go up in that order.",
@@ -3437,7 +3438,8 @@ const D3 = [
   └ peer-to-peer`,
   ef:String.raw`  Workflow (most control)     ──► Sales proposal · Support routing
   Autonomous (middle)         ──► Production incident · Planning your day
-  Multi-agent (most complex)  ──► Codebase research+edit · Market expansion`
+  Multi-agent (most complex)  ──► Codebase research+edit · Market expansion`,
+  imgs: [{ src: "./images/patterns/26-control-vs-agency-spectrum.jpg", alt: "Control vs Agency spectrum: 4 Workflows, 2 Autonomous agents, 2 Multiagent systems" }]
 },
 
 /* ───────────── 2. WORKFLOW PATTERNS ───────────── */
@@ -3965,7 +3967,8 @@ def plan_and_execute(goal, max_steps=20):
 
   IS a multi-agent system:
     Agent 1 (research codebase) ──findings──► Agent 2 (implement change)
-    (Connected work → shared outcome!)`
+    (Connected work → shared outcome!)`,
+  imgs: [{ src: "./images/patterns/27-multiple-agents-neq-multiagent-system.jpg", alt: "Multiple agents is not equal to a multiagent system" }, { src: "./images/patterns/28-multiple-agents-unrelated.jpg", alt: "Multiple agents working independently on unrelated tasks" }, { src: "./images/patterns/29-multiagent-shared-outcome.jpg", alt: "Multiagent system coordinated toward a shared outcome" }]
 },
 { s:3, q:"When should you use a multi-agent system instead of a single agent?",
   lead:"Only when I can **prove a single agent can't do it**, either empirically through evals, or operationally because I need parallel work. Good reasons: **specialised agents, separate context, or lots of independent work.**",
@@ -10818,7 +10821,8 @@ const G3 = [
                                                    └─► Company loses money
   Health Insurance Claim ──► Auto approve/deny? ──► Serious harm to
                                                     people & company
-  GOAL: Give just enough agency + human control for the stakes.`
+  GOAL: Give just enough agency + human control for the stakes.`,
+  imgs: [{ src: "./images/patterns/26-control-vs-agency-spectrum.jpg", alt: "Control vs Agency spectrum: 4 Workflows, 2 Autonomous agents, 2 Multiagent systems" }]
 },
 { s:0, q:"The map: 3 categories, 8 patterns",
   lead:"**Workflows** (code decides the steps): chaining, routing, parallelization, evaluator-optimizer. **Autonomous agents** (the model decides the next step): ReAct, plan-and-execute. **Multi-agent** (agents share a goal): hierarchical, peer-to-peer.",
@@ -10838,7 +10842,8 @@ const G3 = [
   ↓ more agency, more complexity`,
   ef:String.raw`  Workflow (most control)     ──► Sales proposal · Support routing
   Autonomous (middle)         ──► Production incident · Planning your day
-  Multi-agent (most complex)  ──► Codebase research+edit · Market expansion`
+  Multi-agent (most complex)  ──► Codebase research+edit · Market expansion`,
+  imgs: [{ src: "./images/patterns/26-control-vs-agency-spectrum.jpg", alt: "Control vs Agency spectrum: 4 Workflows, 2 Autonomous agents, 2 Multiagent systems" }]
 },
 { s:1, q:"Workflows: code is the boss",
   lead:"In a workflow, **code defines the steps and branches**, and the LLM makes judgements **inside a step** (classify, extract, write). Use it when you can **map the process in advance**, which covers most business processes.",
@@ -11018,7 +11023,8 @@ const G3 = [
 
   IS a multi-agent system:
     Agent 1 (research codebase) ──findings──► Agent 2 (implement change)
-    (Connected work → shared outcome!)`
+    (Connected work → shared outcome!)`,
+  imgs: [{ src: "./images/patterns/27-multiple-agents-neq-multiagent-system.jpg", alt: "Multiple agents is not equal to a multiagent system" }, { src: "./images/patterns/28-multiple-agents-unrelated.jpg", alt: "Multiple agents working independently on unrelated tasks" }, { src: "./images/patterns/29-multiagent-shared-outcome.jpg", alt: "Multiagent system coordinated toward a shared outcome" }]
 },
 { s:3, q:"Hierarchical vs peer-to-peer",
   lead:"**Hierarchical** = **a manager with reports**: a supervisor delegates scoped tasks to sub-agents, each with its own tools and context, and they return short findings. **Peer-to-peer** = **a debate panel**: no boss, agents talk directly. It's rich, but **costly and hard to trace**.",

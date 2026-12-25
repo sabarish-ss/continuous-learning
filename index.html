@@ -4047,7 +4047,7 @@ supervisor.run("Fix the flaky checkout test")`,
     [Research      [Review       [Investigate
      codebase]      code]         bug]
          └────────────┴─ findings ─┴─► Main agent drives next step`,
-  imgs: [{ src: "./images/patterns/34-supervisor-subagents.jpg", alt: "Supervisor agent delegating tasks to three subagents" }, { src: "./images/patterns/35-subagent-isolation-findings.jpg", alt: "Subagent with own instructions, tools, and context returning Findings to Main agent" }]
+  imgs: [{ src: "./images/patterns/34-supervisor-subagents.jpg", alt: "Supervisor agent delegating tasks to three subagents" }, { src: "./images/patterns/35-subagent-isolation-findings.jpg", alt: "Subagent with own instructions, tools, and context returning Findings to Main agent" }, { src: "./images/patterns/36-clean-context-parallel-subagents.jpg", alt: "Main agent keeps clean context while subagents run in parallel" }]
 },
 { s:3, q:"How does the peer-to-peer multi-agent pattern work? When is it worth it?",
   lead:"No supervisor. **All agents are peers**, each with its own tools and context, and they **communicate directly**: exchanging findings, challenging each other, and adjusting their research as evidence comes in.",
@@ -11045,7 +11045,7 @@ const G3 = [
   (short findings)       (no boss, costly)`,
   ef:String.raw`  Claude Code / Codex (PROD)   ──► Hierarchical sub-agents (easy to trace)
   Market Expansion Research    ──► Peer-to-peer debate (rare, high cost)`,
-  imgs: [{ src: "./images/patterns/33-multiagent-spectrum-highlighted.jpg", alt: "Control vs Agency spectrum highlighting Multiagent systems" }, { src: "./images/patterns/34-supervisor-subagents.jpg", alt: "Supervisor agent delegating tasks to three subagents" }, { src: "./images/patterns/35-subagent-isolation-findings.jpg", alt: "Subagent with own instructions, tools, and context returning Findings to Main agent" }]
+  imgs: [{ src: "./images/patterns/33-multiagent-spectrum-highlighted.jpg", alt: "Control vs Agency spectrum highlighting Multiagent systems" }, { src: "./images/patterns/34-supervisor-subagents.jpg", alt: "Supervisor agent delegating tasks to three subagents" }, { src: "./images/patterns/35-subagent-isolation-findings.jpg", alt: "Subagent with own instructions, tools, and context returning Findings to Main agent" }, { src: "./images/patterns/36-clean-context-parallel-subagents.jpg", alt: "Main agent keeps clean context while subagents run in parallel" }]
 },
 { s:4, q:"Choosing: the one-minute decision",
   lead:"**Can you map the steps?** → workflow. **Does the next step depend on what's found?** → autonomous agent (short → ReAct, long → plan-and-execute). **Does a single agent provably fail?** → multi-agent, hierarchical first. Then add **human approval** where the stakes are high.",

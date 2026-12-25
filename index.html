@@ -8955,6 +8955,10 @@ const D11 = [
   PER QUESTION
   5 retrieve top k (same embedding model)
   6 filter / rerank   (optional)
+           filter: metadata (tenant, date, role),
+                   similarity score threshold
+           rerank: cross-encoder (Cohere Rerank 3.5 ·
+                   Amazon Rerank 1.0 · BGE-Reranker)
   7 generate answer + citations`
 },
 { s:0, q:"What is an AI agent, and how is it different from a chatbot?",

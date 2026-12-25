@@ -3684,11 +3684,29 @@ async def review_contract(text: str):
                   │
                   ▼
       human makes the final call`,
-  ef:String.raw`  Job Application Screening (speaker's quiz):
-                   ┌─► Review resume       ─┐
-  [Application] ───┼─► Review cover letter ─┼─► [1 Final Recommendation]
-                   └─► Review portfolio    ─┘
-  (3 reviews are independent → parallel! Only final step waits.)`
+  ef:String.raw`  Job Application Screening (Parallel + Validation Loops + Join + Review):
+  [Application]
+     ├──► [Review resume] ───────► {valid?} ── no (≤2) ─┐
+     │       ▲                        │                 │
+     │       └── fix / re-parse ◄─────┼─────────────────┘
+     │                                └─ yes ───────────┐
+     │                                                  │
+     ├──► [Review cover letter] ─► {is letter?} ── no ─┐│
+     │       ▲                        │                 ││
+     │       └── request / re-run ◄───┼─────────────────┘│
+     │                                └─ yes ───────────┼┼─► {ALL 3 OK?}
+     │                                                  ││       │
+     └──► [Review portfolio] ────► {ready?} ── no (≤2) ─┐│       ├─ missing/fail
+             ▲                        │                 ││       │    └─► Ask candidate
+             └── wait / re-fetch ◄────┼─────────────────┘│       │        or Reject
+                                      └─ yes ───────────┴┘       │
+                                                                 ▼ all 3 ready
+                                                  [Combine → 1 Recommendation]
+                                                                 │
+                                                                 ▼
+                                ┌─► {Bias / evidence check?} ◄───┘
+                                │        ├─ fail (≤2) ─► Re-score
+                                │        └─ pass      ─► [Human Final Call]`
 },
 { s:1, q:"How do you combine the four workflow patterns in a real system?",
   lead:"The four patterns are **building blocks**. A common production shape: a **router** picks the path, **independent checks run in parallel**, a **chain** does the main work, and an **evaluator** checks the result before it goes out.",
@@ -9226,20 +9244,6 @@ print("Tokens used:", response.metrics.accumulated_usage)
 
 @tool
 def current_time(timezone: str = "Asia/Kolkata") -> str:
-    """Get the current date and time in a given IANA timezone.
-
-    Args:
-        timezone: IANA timezone name, e.g. "Asia/Kolkata" or "America/New_York".
-    """
-    return datetime.now(ZoneInfo(timezone)).strftime("%A, %d %B %Y %I:%M %p %Z")
-
-agent = Agent(model=model, tools=[calculator, current_time],
-              system_prompt="You are a patient tutor. Keep answers under 120 words.")
-agent("What is 18% GST on a laptop that costs Rs 84,999? Give me the final price too.")`,
-  f:String.raw`  check_setup.py
-  ├ STS get_caller_identity  → credentials OK?
-  └ Converse "reply: ready"  → model access OK?
-          │
   BedrockModel(model_id=global.anthropic...)
           │
   Agent(model, tools=[...], system_prompt=...)
@@ -10912,11 +10916,29 @@ const G3 = [
        evaluator: bias check
               ▼
        human decides`,
-  ef:String.raw`  Job Application Screening (speaker's quiz):
-                   ┌─► Review resume       ─┐
-  [Application] ───┼─► Review cover letter ─┼─► [1 Final Recommendation]
-                   └─► Review portfolio    ─┘
-  (3 reviews are independent → parallel! Only final step waits.)`
+  ef:String.raw`  Job Application Screening (Parallel + Validation Loops + Join + Review):
+  [Application]
+     ├──► [Review resume] ───────► {valid?} ── no (≤2) ─┐
+     │       ▲                        │                 │
+     │       └── fix / re-parse ◄─────┼─────────────────┘
+     │                                └─ yes ───────────┐
+     │                                                  │
+     ├──► [Review cover letter] ─► {is letter?} ── no ─┐│
+     │       ▲                        │                 ││
+     │       └── request / re-run ◄───┼─────────────────┘│
+     │                                └─ yes ───────────┼┼─► {ALL 3 OK?}
+     │                                                  ││       │
+     └──► [Review portfolio] ────► {ready?} ── no (≤2) ─┐│       ├─ missing/fail
+             ▲                        │                 ││       │    └─► Ask candidate
+             └── wait / re-fetch ◄────┼─────────────────┘│       │        or Reject
+                                      └─ yes ───────────┴┘       │
+                                                                 ▼ all 3 ready
+                                                  [Combine → 1 Recommendation]
+                                                                 │
+                                                                 ▼
+                                ┌─► {Bias / evidence check?} ◄───┘
+                                │        ├─ fail (≤2) ─► Re-score
+                                │        └─ pass      ─► [Human Final Call]`
 },
 { s:2, q:"Autonomous agents: the agent loop",
   lead:"An autonomous agent **chooses its own next step**: act → observe → add to context → decide again, until done or a stop rule fires. The path is decided **during** the task, so two runs can differ. **You still own permissions and stop rules.**",

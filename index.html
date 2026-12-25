@@ -3993,7 +3993,7 @@ def plan_and_execute(goal, max_steps=20):
   ef:String.raw`  Codebase Change (connected, specialized context):
   [Agent 1: Research codebase] ──focused findings──► [Agent 2: Implement fix]
   Rule: Prove single agent fails empirically OR need parallelism first.`,
-  imgs: [{ src: "./images/patterns/30-codebase-research-implement.jpg", alt: "Connected multiagent example: Research agent passes Findings to Implement agent" }, { src: "./images/patterns/31-multiagent-reasons.jpg", alt: "Reasons for multiagent: specialized agents, separate context, lots of independent work" }, { src: "./images/patterns/32-multiagent-only-if-single-fails.jpg", alt: "Only use multiagent when a single agent fails operationally or empirically" }]
+  imgs: [{ src: "./images/patterns/30-codebase-research-implement.jpg", alt: "Connected multiagent example: Research agent passes Findings to Implement agent" }, { src: "./images/patterns/31-multiagent-reasons.jpg", alt: "Reasons for multiagent: specialized agents, separate context, lots of independent work" }, { src: "./images/patterns/32-multiagent-only-if-single-fails.jpg", alt: "Only use multiagent when a single agent fails operationally or empirically" }, { src: "./images/patterns/43-single-agent-empirically-operationally.jpg", alt: "Single agent fails empirically (evals) or operationally (needs parallelization)" }]
 },
 { s:3, q:"How does the hierarchical (supervisor / sub-agent) pattern work, and why use it?",
   lead:"A **supervisor (orchestrator) agent** owns the task, **delegates scoped pieces to sub-agents**, and decides what to do with what they return. Each sub-agent has **its own instructions, tools and context**, and returns only a **focused finding**.",

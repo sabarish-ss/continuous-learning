@@ -8953,13 +8953,18 @@ const D11 = [
            FAISS · Chroma)
 
   PER QUESTION
-  5 retrieve top k (same embedding model)
-  6 filter / rerank   (optional)
+  5 retrieve top k1 + k2 (hybrid optional)
+           semantic: top k1 (same embedding model)
+           BM25:     top k2 (exact keywords / IDs)
+  6 fuse (when hybrid)
+           RRF score = sum( 1 / (rank + k) )
+           default k = 60 -> merge & keep top N
+  7 filter / rerank   (optional)
            filter: metadata (tenant, date, role),
                    similarity score threshold
            rerank: cross-encoder (Cohere Rerank 3.5 ·
                    Amazon Rerank 1.0 · BGE-Reranker)
-  7 generate answer + citations`
+  8 generate answer + citations`
 },
 { s:0, q:"What is an AI agent, and how is it different from a chatbot?",
   lead:"An **AI agent uses an LLM to reason, plan and carry out tasks** for people or systems, **thinking iteratively**: try, look at the result, adjust, repeat until the goal is met. A **chatbot stops after one answer**. Chatbot = the **railway enquiry counter** (you still book it yourself). Agent = a **personal travel assistant** (it checks, books, and messages you if there's a delay).",

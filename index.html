@@ -45,6 +45,7 @@
         background: #26282c; border: 1px solid #34373c; border-radius: 6px; padding: .8em 1em; overflow-x: auto; white-space: pre; }
   #code { font-size: .8em; }
   #flow, #exFlow { font-size: 1em; }
+  #imgs img { width: 100%; height: auto; border-radius: 10px; border: 1px solid #2c2e33; display: block; margin-bottom: 10px; }
   .label { font-size: 11px; color: #8c8f94; letter-spacing: 1.5px; text-transform: uppercase; margin: 1em 0 .45em; }
   #flowSide .label { margin-top: 0; }
 
@@ -149,6 +150,10 @@
     <div id="exFlowWrap" style="display:none;">
       <div class="label" style="margin-top:1em;">Speaker's Example Flow</div>
       <pre id="exFlow"></pre>
+    </div>
+    <div id="imgWrap" style="display:none;margin-top:1em;">
+      <div class="label">Video Diagram</div>
+      <div id="imgs"></div>
     </div>
   </section>
 </main>
@@ -3531,7 +3536,8 @@ const D3 = [
          proposal`,
   ef:String.raw`  Sales Proposal Generator:
   [Discovery Notes] ─► [Extract reqs] ─► [Match approved offerings] ─► [Draft]
-  If output is bad ──► inspect exact stage that broke!`
+  If output is bad ──► inspect exact stage that broke!`,
+  imgs: [{ src: "./images/patterns/01-prompt-chaining-sales-proposal.jpg", alt: "Prompt chaining: discovery notes to proposal" }]
 },
 { s:1, q:"What is the routing pattern? How do you handle uncertain classifications?",
   lead:"An LLM **classifies the request**, and **code picks the matching branch**. The model only decides the category. The code controls which process runs. Always with a **fallback for low-confidence cases**.",
@@ -3573,7 +3579,8 @@ def handle(ticket: str):
                ├─ Billing   ─► defined billing process
                ├─ Shipping  ─► defined shipping process
                ├─ Returns   ─► defined returns process
-               └─ Uncertain ─► fallback → human escalation`
+               └─ Uncertain ─► fallback → human escalation`,
+  imgs: [{ src: "./images/patterns/02-routing-categorize-branch.jpg", alt: "Routing: AI categorize and code select branch" }]
 },
 { s:1, q:"What is the parallelization pattern, and when can't you use it?",
   lead:"Run **independent LLM calls at the same time**, each with its own job, then **aggregate** the results. I trade a slightly more complex execution for **lower latency**.",
@@ -3613,7 +3620,8 @@ async def review_contract(text: str):
                    ┌─► Analyze financial terms  ─┐
   [Contract] ──────┼─► Identify legal obligs.   ─┼─► [Final Review]
                    └─► Flag compliance issues   ─┘
-  (All 3 run at once; only Final Review waits for all 3.)`
+  (All 3 run at once; only Final Review waits for all 3.)`,
+  imgs: [{ src: "./images/patterns/03-parallelization-contract-review.jpg", alt: "Parallelization: contract financial, legal, compliance review" }]
 },
 { s:1, q:"What is the evaluator–optimizer loop, and how is it different from chaining?",
   lead:"One LLM **generates**, another LLM or a rule-based check **evaluates** against clear criteria, and the code **sends it back for revision** until it passes or hits a **retry cap**.",
@@ -3658,7 +3666,8 @@ async def review_contract(text: str):
   ▼                                 │ fail (revise, under retry cap)
   [Draft report] ──► [Check unsupported claims]
                           ├─► pass        ─► Publish final report
-                          └─► same issue  ─► Stop → Involve human`
+                          └─► same issue  ─► Stop → Involve human`,
+  imgs: [{ src: "./images/patterns/04-evaluator-optimizer-research-report.jpg", alt: "Evaluator-optimizer: research report retry cap and human escalation" }]
 },
 { s:1, q:"You're building a system that screens job applications: resume, cover letter and portfolio, combined into one recommendation. Which pattern do you use?",
   lead:"**Parallelization plus an aggregator.** The resume, cover letter and portfolio reviews don't depend on each other, so they run **at the same time**. Then **one final call combines** the three assessments into a recommendation.",
@@ -10869,7 +10878,8 @@ const G3 = [
                ├─ Billing   ─► billing process / chain
                ├─ Shipping  ─► shipping process / chain
                ├─ Returns   ─► returns process / chain
-               └─ Uncertain ─► human escalation`
+               └─ Uncertain ─► human escalation`,
+  imgs: [{ src: "./images/patterns/01-prompt-chaining-sales-proposal.jpg", alt: "Prompt chaining: discovery notes to proposal" }, { src: "./images/patterns/02-routing-categorize-branch.jpg", alt: "Routing: AI categorize and code select branch" }]
 },
 { s:1, q:"Parallelization and the evaluator–optimizer loop",
   lead:"**Parallelization** = **split the work**: run independent LLM calls at once, then merge (financial, legal and compliance checks on a contract). **Evaluator–optimizer** = **writer + editor**: generate → evaluate → revise until it passes, with a **retry cap**.",
@@ -10897,7 +10907,8 @@ const G3 = [
      ▼                              │ fail (revise, cap retries)
      [Draft report] ──► [Check unsupported claims]
                              ├─► pass        ─► Final report
-                             └─► same issue  ─► Stop → Human`
+                             └─► same issue  ─► Stop → Human`,
+  imgs: [{ src: "./images/patterns/03-parallelization-contract-review.jpg", alt: "Parallelization: contract financial, legal, compliance review" }, { src: "./images/patterns/04-evaluator-optimizer-research-report.jpg", alt: "Evaluator-optimizer: research report retry cap and human escalation" }]
 },
 { s:1, q:"Mix the blocks (job-screening example)",
   lead:"The patterns combine like Lego. **Job screening**: the resume, cover letter and portfolio reviews run in **parallel**, **one call combines** them, an **evaluator** checks for bias, and a **human makes the final call**.",
@@ -12319,11 +12330,14 @@ function show() {
   $("mem").innerHTML = d.m ? fmt(d.m) : "";
   $("codeWrap").style.display = d.c ? "" : "none";
   $("code").textContent = d.c || "";
-  $("flowSide").style.display = (d.f || d.ef) ? "" : "none";
+  $("flowSide").style.display = (d.f || d.ef || (d.imgs && d.imgs.length)) ? "" : "none";
   $("flow").textContent = d.f || "";
   $("exFlowWrap").style.display = d.ef ? "" : "none";
   $("exFlow").textContent = d.ef || "";
-  $("main").classList.toggle("solo", !(d.f || d.ef));
+  const hasImgs = d.imgs && d.imgs.length > 0;
+  $("imgWrap").style.display = hasImgs ? "" : "none";
+  $("imgs").innerHTML = hasImgs ? d.imgs.map(im => '<img src="' + im.src + '" alt="' + esc(im.alt) + '" loading="lazy">').join("") : "";
+  $("main").classList.toggle("solo", !(d.f || d.ef || hasImgs));
   $("prev").disabled = i === 0;
   $("next").disabled = i === D.length - 1;
   $("jump").value = i;

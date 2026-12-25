@@ -3654,9 +3654,9 @@ async def review_contract(text: str):
   chaining:  A → B → C (forward once)
   this:      generate ⇄ evaluate (loops)`,
   ef:String.raw`  Research Report Drafting:
-  [Draft report] ─► [Check unsupported claims]
-       ▲                  │
-       └── revise ◄── fail (under retry cap)
+  ┌─────────────────────────────────┐
+  ▼                                 │ fail (revise, under retry cap)
+  [Draft report] ──► [Check unsupported claims]
                           ├─► pass        ─► Publish final report
                           └─► same issue  ─► Stop → Involve human`
 },
@@ -10876,9 +10876,13 @@ const G3 = [
                        cap hit → human`,
   ef:String.raw`  1) Contract Review (PARALLEL):
      Contract ─► [Financial | Legal | Compliance] ─► Final review
+
   2) Research Report (EVALUATOR-OPTIMIZER):
-     Draft report ─► Check unsupported claims ─► Fail? Revise (cap retries)
-                                                       └─► Same bug? Stop → Human`
+     ┌──────────────────────────────┐
+     ▼                              │ fail (revise, cap retries)
+     [Draft report] ──► [Check unsupported claims]
+                             ├─► pass        ─► Final report
+                             └─► same issue  ─► Stop → Human`
 },
 { s:1, q:"Mix the blocks (job-screening example)",
   lead:"The patterns combine like Lego. **Job screening**: the resume, cover letter and portfolio reviews run in **parallel**, **one call combines** them, an **evaluator** checks for bias, and a **human makes the final call**.",

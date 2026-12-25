@@ -44,7 +44,7 @@
   pre { font-family: "Cascadia Mono", Consolas, Menlo, "DejaVu Sans Mono", monospace; line-height: 1.45; color: #cfd1d4;
         background: #26282c; border: 1px solid #34373c; border-radius: 6px; padding: .8em 1em; overflow-x: auto; white-space: pre; }
   #code { font-size: .8em; }
-  #flow { font-size: 1em; }
+  #flow, #exFlow { font-size: 1em; }
   .label { font-size: 11px; color: #8c8f94; letter-spacing: 1.5px; text-transform: uppercase; margin: 1em 0 .45em; }
   #flowSide .label { margin-top: 0; }
 
@@ -146,6 +146,10 @@
   <section id="flowSide">
     <div class="label">Flow</div>
     <pre id="flow"></pre>
+    <div id="exFlowWrap" style="display:none;">
+      <div class="label" style="margin-top:1em;">Speaker's Example Flow</div>
+      <pre id="exFlow"></pre>
+    </div>
   </section>
 </main>
 
@@ -3396,10 +3400,8 @@ const D3 = [
   open-ended, discovery tasks     → move right
 
   goal: enough agency for the job,
-        controls matched to the stakes
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Support Refund Agent  ──► No human approval? ──► Wrong refunds
+        controls matched to the stakes`,
+  ef:String.raw`  Support Refund Agent  ──► No human approval? ──► Wrong refunds
                                                    └─► Company loses money
   Health Insurance Claim ──► Auto approve/deny? ──► Serious harm to
                                                     people & company
@@ -3427,10 +3429,8 @@ const D3 = [
             ▼
   MULTI-AGENT SYSTEMS (2)       ← most agency
   ├ hierarchical (supervisor)      + complexity
-  └ peer-to-peer
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Workflow (most control)     ──► Sales proposal · Support routing
+  └ peer-to-peer`,
+  ef:String.raw`  Workflow (most control)     ──► Sales proposal · Support routing
   Autonomous (middle)         ──► Production incident · Planning your day
   Multi-agent (most complex)  ──► Codebase research+edit · Market expansion`
 },
@@ -3458,10 +3458,8 @@ const D3 = [
   [code] stop + return
 
   code  = orchestration
-  LLM   = judgement inside a step
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Sales Proposal (code owns steps, LLM works inside each step):
+  LLM   = judgement inside a step`,
+  ef:String.raw`  Sales Proposal (code owns steps, LLM works inside each step):
   [Discovery Notes] ─► LLM extract reqs ─► LLM match offerings ─► LLM draft
   (If wrong: pinpoint extraction vs matching vs drafting!)`
 },
@@ -3482,10 +3480,8 @@ const D3 = [
   cost/latency   predictable      variable
   novel cases    no               yes
 
-  can a workflow do it? → start there
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Sales Proposal (code owns steps, LLM works inside each step):
+  can a workflow do it? → start there`,
+  ef:String.raw`  Sales Proposal (code owns steps, LLM works inside each step):
   [Discovery Notes] ─► LLM extract reqs ─► LLM match offerings ─► LLM draft
   (If wrong: pinpoint extraction vs matching vs drafting!)`
 },
@@ -3532,10 +3528,8 @@ const D3 = [
   │ proposal            │
   └──────────┬──────────┘
              ▼
-         proposal
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Sales Proposal Generator:
+         proposal`,
+  ef:String.raw`  Sales Proposal Generator:
   [Discovery Notes] ─► [Extract reqs] ─► [Match approved offerings] ─► [Draft]
   If output is bad ──► inspect exact stage that broke!`
 },
@@ -3573,10 +3567,8 @@ def handle(ticket: str):
     ┌───────────┼───────────┐
     ▼           ▼           ▼
  billing     shipping     returns
-  chain       chain        chain
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Customer Support System:
+  chain       chain        chain`,
+  ef:String.raw`  Customer Support System:
   [Ticket] ─► LLM picks category ─► code chooses branch:
                ├─ Billing   ─► defined billing process
                ├─ Shipping  ─► defined shipping process
@@ -3616,10 +3608,8 @@ async def review_contract(text: str):
        aggregator: final review
 
   latency ≈ slowest check, not the sum
-  dependent steps? → must be sequential
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Contract Review (independent checks run together):
+  dependent steps? → must be sequential`,
+  ef:String.raw`  Contract Review (independent checks run together):
                    ┌─► Analyze financial terms  ─┐
   [Contract] ──────┼─► Identify legal obligs.   ─┼─► [Final Review]
                    └─► Flag compliance issues   ─┘
@@ -3662,10 +3652,8 @@ async def review_contract(text: str):
   └── feedback
 
   chaining:  A → B → C (forward once)
-  this:      generate ⇄ evaluate (loops)
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Research Report Drafting:
+  this:      generate ⇄ evaluate (loops)`,
+  ef:String.raw`  Research Report Drafting:
   [Draft report] ─► [Check unsupported claims]
        ▲                  │
        └── revise ◄── fail (under retry cap)
@@ -3695,10 +3683,8 @@ async def review_contract(text: str):
       (optional) evaluator: bias check
                   │
                   ▼
-      human makes the final call
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Job Application Screening (speaker's quiz):
+      human makes the final call`,
+  ef:String.raw`  Job Application Screening (speaker's quiz):
                    ┌─► Review resume       ─┐
   [Application] ───┼─► Review cover letter ─┼─► [1 Final Recommendation]
                    └─► Review portfolio    ─┘
@@ -3730,10 +3716,8 @@ async def review_contract(text: str):
          EVALUATOR loop
                 │
                 ▼
-             output
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Support + Contract + Report Combined:
+             output`,
+  ef:String.raw`  Support + Contract + Report Combined:
   [Request] ─► Route (Billing/Shipping/Returns)
                  └─► Parallel (Financial | Legal | Compliance)
                        └─► Evaluator (check unsupported claims)
@@ -3784,10 +3768,8 @@ async def review_contract(text: str):
  │         │
  │   step < max? ── no ──► stop safely
  │         │ yes
- └─────────┘
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Production Incident Investigation (agent loop):
+ └─────────┘`,
+  ef:String.raw`  Production Incident Investigation (agent loop):
   [Alert] ─► Check logs ─► Spot unusual error ─► Check recent deploys
                 ▲                                       │
                 └────── add clue to working context ◄───┘
@@ -3831,10 +3813,8 @@ Final Answer: Root cause is the v2.3 TLS change. Roll back payment-client.`,
  │       │
  │   solved? ── yes ──► Final Answer
  │       │ no
- └───────┘
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Investigating a Production Incident (ReAct):
+ └───────┘`,
+  ef:String.raw`  Investigating a Production Incident (ReAct):
   [Alert] ─► Think & Check logs ─► Observe unusual error
           ─► Think & Check recent deploys ─► Follow next clue
   (Each clue decides the next step; no upfront plan needed.)`
@@ -3889,10 +3869,8 @@ def plan_and_execute(goal, max_steps=20):
   │  └──────┬──────┘
   │         │
   │   steps left? ── no ──► final result
-  └─────────┘ yes
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Planning Your Whole Day / Claude Code & Codex:
+  └─────────┘ yes`,
+  ef:String.raw`  Planning Your Whole Day / Claude Code & Codex:
   [Large Task] ─► Build To-Do List (tracks done vs remaining)
                      └─► Step 1 ✓ ─► Step 2 (update plan if needed) ─► Step 3`
 },
@@ -3916,10 +3894,8 @@ def plan_and_execute(goal, max_steps=20):
   human analog  react step by step plan your day
 
   COMBINED
-  plan the big task ──► ReAct executes each step
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Short Clue Hunt (ReAct)   ──► Prod incident: logs → error → deploys
+  plan the big task ──► ReAct executes each step`,
+  ef:String.raw`  Short Clue Hunt (ReAct)   ──► Prod incident: logs → error → deploys
   Long Multi-Step (Plan)    ──► Whole day / Claude Code to-do list
   Combined                  ──► Plan-Exec builds list; ReAct runs each step`
 },
@@ -3944,10 +3920,8 @@ def plan_and_execute(goal, max_steps=20):
                       ▲
           ┌───────────┴────────────┐
   research agent ──findings──► coding agent
-  (reads codebase)             (implements change)
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  NOT a multi-agent system:
+  (reads codebase)             (implements change)`,
+  ef:String.raw`  NOT a multi-agent system:
     5–6 agents running 5 unrelated tasks (no shared goal)
 
   IS a multi-agent system:
@@ -3973,10 +3947,8 @@ def plan_and_execute(goal, max_steps=20):
    lots of independent work?
       ├── no ──► fix tools or prompt instead
       ▼ yes
-   MULTI-AGENT  (hierarchical first)
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Codebase Change (connected, specialized context):
+   MULTI-AGENT  (hierarchical first)`,
+  ef:String.raw`  Codebase Change (connected, specialized context):
   [Agent 1: Research codebase] ──focused findings──► [Agent 2: Implement fix]
   Rule: Prove single agent fails empirically OR need parallelism first.`
 },
@@ -4023,10 +3995,8 @@ supervisor.run("Fix the flaky checkout test")`,
         └─────┬──────┘
               ▼
      SUPERVISOR decides next
-     (its context stays clean)
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Manager + Reports (Claude Code / Codex sub-agents):
+     (its context stays clean)`,
+  ef:String.raw`  Manager + Reports (Claude Code / Codex sub-agents):
                     [Main Orchestrator Agent]
                       │     clean context!    │
          ┌────────────┼────────────┬──────────┘
@@ -4058,10 +4028,8 @@ supervisor.run("Fix the flaky checkout test")`,
   challenge each other, adjust research
                 │
                 ▼
-     converged recommendation
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Global Company — New Market Expansion (flat peers debating):
+     converged recommendation`,
+  ef:String.raw`  Global Company — New Market Expansion (flat peers debating):
     [Demand Agent]  ◄──────► [Competition Agent]
     (promising mkt)           (major rival dominates)
            ▲                          ▲
@@ -4086,10 +4054,8 @@ supervisor.run("Fix the flaky checkout test")`,
   cost           moderate            high
   best for       research, search,   debate, exploration,
                  coding sub-tasks    diverse perspectives
-  in production  common              rare
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Claude Code / Codex (PROD)   ──► Hierarchical sub-agents (easy to trace)
+  in production  common              rare`,
+  ef:String.raw`  Claude Code / Codex (PROD)   ──► Hierarchical sub-agents (easy to trace)
   Market Expansion Research    ──► Peer-to-peer debate (rare, high cost)`
 },
 { s:3, q:"What are the main risks of multi-agent systems, and how do you mitigate them?",
@@ -4111,10 +4077,8 @@ supervisor.run("Fix the flaky checkout test")`,
 
   mitigate:
   structured handoffs · validate each boundary
-  scoped context · end-to-end tracing
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Market Expansion / Codebase Handoff Risk:
+  scoped context · end-to-end tracing`,
+  ef:String.raw`  Market Expansion / Codebase Handoff Risk:
   [Agent A] ─summary─► [Agent B] (drops key detail? error ripples!)
   Fix: Scope what each sub-agent sees & returns (don't broadcast all).`
 },
@@ -4145,10 +4109,8 @@ supervisor.run("Fix the flaky checkout test")`,
    ├── yes ──► MULTI-AGENT
    │           hierarchical first · P2P rarely
    ▼
-  high stakes? ──► add human approval
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Map steps ahead?   ──► Sales proposal / Support route / Contract review
+  high stakes? ──► add human approval`,
+  ef:String.raw`  Map steps ahead?   ──► Sales proposal / Support route / Contract review
   Clue drives next?  ──► Production incident (ReAct) / Whole day (Plan-Exec)
   Single agent fails?──► Codebase sub-agents (Hier) / Market debate (Peer)`
 },
@@ -4173,10 +4135,8 @@ supervisor.run("Fix the flaky checkout test")`,
 
   MULTI-AGENT  (agents share one outcome)
   7  Hierarchical          delegate scoped sub-tasks
-  8  Peer-to-peer          debate, diverse perspectives
-
-  ─── SPEAKER'S EXAMPLE FLOWS (ALL 8) ───
-  1 Chain        ─► Sales proposal (notes → match → draft)
+  8  Peer-to-peer          debate, diverse perspectives`,
+  ef:String.raw`  1 Chain        ─► Sales proposal (notes → match → draft)
   2 Route        ─► Support ticket (billing / shipping / returns / human)
   3 Parallel     ─► Contract review (finance | legal | compliance)
   4 Eval-Opt     ─► Research report (draft → check unsupported claims)
@@ -10826,10 +10786,8 @@ const G3 = [
   workflows    agents    multi-agent
 
   high stakes → slide left
-  open-ended  → slide right
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Support Refund Agent  ──► No human approval? ──► Wrong refunds
+  open-ended  → slide right`,
+  ef:String.raw`  Support Refund Agent  ──► No human approval? ──► Wrong refunds
                                                    └─► Company loses money
   Health Insurance Claim ──► Auto approve/deny? ──► Serious harm to
                                                     people & company
@@ -10850,10 +10808,8 @@ const G3 = [
         │
   MULTI-AGENT (2)  hierarchical · peer-to-peer
 
-  ↓ more agency, more complexity
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Workflow (most control)     ──► Sales proposal · Support routing
+  ↓ more agency, more complexity`,
+  ef:String.raw`  Workflow (most control)     ──► Sales proposal · Support routing
   Autonomous (middle)         ──► Production incident · Planning your day
   Multi-agent (most complex)  ──► Codebase research+edit · Market expansion`
 },
@@ -10871,10 +10827,8 @@ const G3 = [
   [code] branch by rule
      ├─ A → LLM write
      └─ B → LLM summarise
-  [code] stop
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Sales Proposal (code owns steps, LLM works inside each step):
+  [code] stop`,
+  ef:String.raw`  Sales Proposal (code owns steps, LLM works inside each step):
   [Discovery Notes] ─► LLM extract reqs ─► LLM match offerings ─► LLM draft
   (If wrong: pinpoint extraction vs matching vs drafting!)`
 },
@@ -10894,10 +10848,8 @@ const G3 = [
   ticket → LLM: category?
     ├ billing  → chain A
     ├ shipping → chain B
-    └ unsure   → human
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  1) Sales Proposal (CHAIN):
+    └ unsure   → human`,
+  ef:String.raw`  1) Sales Proposal (CHAIN):
      Discovery notes ─► Extract reqs ─► Match approved offerings ─► Draft
   2) Customer Support (ROUTE):
      Ticket ─► LLM classifies:
@@ -10921,10 +10873,8 @@ const G3 = [
   ├─ check B ─┼─► merge   ▲          │ fail
   └─ check C ─┘           └─ revise ─┘
                        pass → output
-                       cap hit → human
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  1) Contract Review (PARALLEL):
+                       cap hit → human`,
+  ef:String.raw`  1) Contract Review (PARALLEL):
      Contract ─► [Financial | Legal | Compliance] ─► Final review
   2) Research Report (EVALUATOR-OPTIMIZER):
      Draft report ─► Check unsupported claims ─► Fail? Revise (cap retries)
@@ -10946,10 +10896,8 @@ const G3 = [
               ▼
        evaluator: bias check
               ▼
-       human decides
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Job Application Screening (speaker's quiz):
+       human decides`,
+  ef:String.raw`  Job Application Screening (speaker's quiz):
                    ┌─► Review resume       ─┐
   [Application] ───┼─► Review cover letter ─┼─► [1 Final Recommendation]
                    └─► Review portfolio    ─┘
@@ -10969,10 +10917,8 @@ const G3 = [
            │       ▼
         observe ◄─ act (tool, within permissions)
 
-  stop rule: max steps / timeout
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Production Incident Investigation (agent loop):
+  stop rule: max steps / timeout`,
+  ef:String.raw`  Production Incident Investigation (agent loop):
   [Alert] ─► Check logs ─► Spot unusual error ─► Check recent deploys
                 ▲                                       │
                 └────── add clue to working context ◄───┘
@@ -10992,10 +10938,8 @@ const G3 = [
     ▲       │           │
     └ observe ┘         ▼
                       do 1 (ReAct) → [x]
-                      replan → do 2 ...
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Short Clue Hunt (ReAct)   ──► Prod incident: logs → error → deploys
+                      replan → do 2 ...`,
+  ef:String.raw`  Short Clue Hunt (ReAct)   ──► Prod incident: logs → error → deploys
   Long Multi-Step (Plan)    ──► Whole day / Claude Code to-do list
   Combined                  ──► Plan-Exec builds list; ReAct runs each step`
 },
@@ -11011,10 +10955,8 @@ const G3 = [
   f:String.raw`  NOT a system         SYSTEM
   A → task 1           research ─findings─► coder
   B → task 2                └─── shared goal ───┘
-  C → task 3
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  NOT a multi-agent system:
+  C → task 3`,
+  ef:String.raw`  NOT a multi-agent system:
     5–6 agents running 5 unrelated tasks (no shared goal)
 
   IS a multi-agent system:
@@ -11035,10 +10977,8 @@ const G3 = [
      supervisor           A ◄──► B
      ┌───┴───┐             ▲     ▲
    sub-A   sub-B           └─ C ─┘
-  (short findings)       (no boss, costly)
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Claude Code / Codex (PROD)   ──► Hierarchical sub-agents (easy to trace)
+  (short findings)       (no boss, costly)`,
+  ef:String.raw`  Claude Code / Codex (PROD)   ──► Hierarchical sub-agents (easy to trace)
   Market Expansion Research    ──► Peer-to-peer debate (rare, high cost)`
 },
 { s:4, q:"Choosing: the one-minute decision",
@@ -11055,10 +10995,8 @@ const G3 = [
          │
   single agent fails (evals)? ──► MULTI-AGENT
          │
-  high stakes? ──► add human approval
-
-  ─── SPEAKER'S EXAMPLE FLOW ───
-  Map steps ahead?   ──► Sales proposal / Support route / Contract review
+  high stakes? ──► add human approval`,
+  ef:String.raw`  Map steps ahead?   ──► Sales proposal / Support route / Contract review
   Clue drives next?  ──► Production incident (ReAct) / Whole day (Plan-Exec)
   Single agent fails?──► Codebase sub-agents (Hier) / Market debate (Peer)`
 }
@@ -12344,9 +12282,11 @@ function show() {
   $("mem").innerHTML = d.m ? fmt(d.m) : "";
   $("codeWrap").style.display = d.c ? "" : "none";
   $("code").textContent = d.c || "";
-  $("flowSide").style.display = d.f ? "" : "none";
+  $("flowSide").style.display = (d.f || d.ef) ? "" : "none";
   $("flow").textContent = d.f || "";
-  $("main").classList.toggle("solo", !d.f);
+  $("exFlowWrap").style.display = d.ef ? "" : "none";
+  $("exFlow").textContent = d.ef || "";
+  $("main").classList.toggle("solo", !(d.f || d.ef));
   $("prev").disabled = i === 0;
   $("next").disabled = i === D.length - 1;
   $("jump").value = i;
@@ -12380,10 +12320,10 @@ function fit() {
   while (a > 11 && (overY(A) || overX(C))) setv("--a", a -= 0.5);
 
   // flowchart side
-  const F = $("flowSide"), P = $("flow");
+  const F = $("flowSide"), P = $("flow"), EP = $("exFlow");
   let f = Math.min(22, a);
   setv("--f", f);
-  while (f > 8 && (overY(F) || overX(P))) setv("--f", f -= 0.5);
+  while (f > 8 && (overY(F) || overX(P) || overX(EP))) setv("--f", f -= 0.5);
 }
 
 let raf;

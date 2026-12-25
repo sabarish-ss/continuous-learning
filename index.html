@@ -2706,7 +2706,8 @@ const D2 = [
    images)
                           │
                           ▼
-           evaluation process + production monitoring`
+           evaluation process + production monitoring`,
+  imgs: [{ src: "./images/evals/01-evals-overview-agenda.jpg", alt: "AI Evals overview agenda", cap: "What AI evals are, model vs product evals, 3 ways to build, and your first eval end to end." }, { src: "./images/evals/02-evals-number-one-skill.jpg", alt: "Evals: The #1 Skill in AI Engineering", cap: "Great AI builders don't just ship — they measure." }, { src: "./images/evals/03-evals-in-ai-system.jpg", alt: "Evaluations inside an AI system pipeline" }, { src: "./images/evals/04-deterministic-code-checks.jpg", alt: "Deterministic code checks", cap: "Traditional code is deterministic; pass/fail checks run fast and cheap." }, { src: "./images/evals/05-non-deterministic-outputs.jpg", alt: "Non-deterministic LLM outputs across runs", cap: "The same input can produce different outputs across runs — that's why evals exist." }]
 },
 { s:0, q:"What is the difference between model evals and product evals? Which matters more for a builder?",
   lead:"**Model evals** measure general capability on standard benchmarks like MMLU or LMArena. **Product evals** measure whether **my system**, with my tools, data and business rules, behaves correctly for **my users**. As a builder, I care far more about product evals.",
@@ -2725,7 +2726,8 @@ const D2 = [
   Asks: how capable?           Asks: does MY product work
                                      for MY users?
   Use:  shortlist models       Use:  ship + improve
-                                     ← most time here`
+                                     ← most time here`,
+  imgs: [{ src: "./images/evals/06-model-evals-capabilities.jpg", alt: "Model evals: what the model is capable of" }, { src: "./images/evals/07-product-evals-support-agent.jpg", alt: "Product evals: your product context (policies, tools, KB, escalation, risk, users)" }, { src: "./images/evals/08-model-evals-as-filter.jpg", alt: "Use model evals only as a filtering mechanism before product evals", cap: "Use model evals only as a filtering mechanism, then run product evals on your real workflows." }]
 },
 { s:0, q:"A model tops the leaderboard for your domain. Is that enough to ship?",
   lead:"No. A benchmark score is a **filter, not a decision**. I use it to shortlist the top few models, then build **my own product evals** on my real data, because business context, risk tolerance and messy real-world inputs aren't in any public benchmark.",
@@ -2747,7 +2749,8 @@ const D2 = [
         ┌─────────┴─────────┐
         │ 4. MY product     │        ← most time
         │    evals          │
-        └───────────────────┘`
+        └───────────────────┘`,
+  imgs: [{ src: "./images/evals/08-model-evals-as-filter.jpg", alt: "Use model evals only as a filtering mechanism before product evals", cap: "Use model evals only as a filtering mechanism, then run product evals on your real workflows." }]
 },
 { s:0, q:"What is the difference between evaluation, metric, rubric and benchmark?",
   lead:"**Evaluation** is the overall process. A **metric** is one dimension I measure. A **rubric** defines what good and bad mean for that metric. A **benchmark** is a dataset of test cases scored with those metrics and rubrics.",
@@ -2927,7 +2930,8 @@ result:   FAIL   (category: escalation / tone)`,
      create metric + rubric
          │
          ▼
-  ⑥ expand dataset ──► back to ②`
+  ⑥ expand dataset ──► back to ②`,
+  imgs: [{ src: "./images/evals/11-five-step-eval-workflow.jpg", alt: "5-step eval workflow diagram" }]
 },
 { s:2, q:"When do you fix an error directly, and when do you create a metric for it?",
   lead:"If the error has a **single clear cause I can fix once**, like a broken tool, I **fix it and move on**. If it can **come back in different forms**, like verbosity or missed escalations, I **create an ongoing metric**.",
@@ -2992,7 +2996,8 @@ result:   FAIL   (category: escalation / tone)`,
   Need scale?
    ├── no ───► human review
    └── yes ──► LLM judge
-               (calibrated on human labels)`
+               (calibrated on human labels)`,
+  imgs: [{ src: "./images/evals/09-pass-fail-schema-check.jpg", alt: "Pass or fail schema check: Valid vs Not valid" }, { src: "./images/evals/10-ai-judge-definition.jpg", alt: "AI judge definition: an AI model judging the output of another AI model" }]
 },
 { s:3, q:"How do you calibrate an LLM judge?",
   lead:"Treat the judge like a **mini AI product**: humans label a set using the rubric, I run the judge on the same set, measure **agreement with the humans**, and iterate the judge prompt until it matches. Only then do I trust it at scale.",
@@ -3030,7 +3035,8 @@ for row, h, j in zip(labelled, human, judge):
             │
             ▼
   fix rubric / prompt / examples
-            └──► re-run`
+            └──► re-run`,
+  imgs: [{ src: "./images/evals/10-ai-judge-definition.jpg", alt: "AI judge definition: an AI model judging the output of another AI model" }]
 },
 { s:3, q:"Why use binary pass/fail rubrics instead of 1–10 scales?",
   lead:"Binary **pass/fail** is clearer for humans and LLM judges. A 1–10 scale makes graders **disagree about the middle**: what's the difference between a 6 and a 7? Binary gives **consistent, actionable** results.",
@@ -3048,7 +3054,8 @@ for row, h, j in zip(labelled, human, judge):
   BINARY
   grader A: FAIL  grader B: FAIL  judge: FAIL
   reason: "did not escalate retention risk"
-  → clear, consistent, actionable`
+  → clear, consistent, actionable`,
+  imgs: [{ src: "./images/evals/09-pass-fail-schema-check.jpg", alt: "Pass or fail schema check: Valid vs Not valid" }]
 },
 
 /* ───────────── 5. PRODUCTION MONITORING ───────────── */

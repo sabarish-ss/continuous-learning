@@ -3396,7 +3396,14 @@ const D3 = [
   open-ended, discovery tasks     → move right
 
   goal: enough agency for the job,
-        controls matched to the stakes`
+        controls matched to the stakes
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Support Refund Agent  ──► No human approval? ──► Wrong refunds
+                                                   └─► Company loses money
+  Health Insurance Claim ──► Auto approve/deny? ──► Serious harm to
+                                                    people & company
+  GOAL: Give just enough agency + human control for the stakes.`
 },
 { s:0, q:"What are the three categories of AI systems on the agency–control spectrum?",
   lead:"**Workflows** (code defines the steps), **autonomous agents** (the model decides the next step and tools), and **multi-agent systems** (several agents coordinate toward one outcome). Agency and complexity go up in that order.",
@@ -3420,7 +3427,12 @@ const D3 = [
             ▼
   MULTI-AGENT SYSTEMS (2)       ← most agency
   ├ hierarchical (supervisor)      + complexity
-  └ peer-to-peer`
+  └ peer-to-peer
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Workflow (most control)     ──► Sales proposal · Support routing
+  Autonomous (middle)         ──► Production incident · Planning your day
+  Multi-agent (most complex)  ──► Codebase research+edit · Market expansion`
 },
 
 /* ───────────── 2. WORKFLOW PATTERNS ───────────── */
@@ -3446,7 +3458,12 @@ const D3 = [
   [code] stop + return
 
   code  = orchestration
-  LLM   = judgement inside a step`
+  LLM   = judgement inside a step
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Sales Proposal (code owns steps, LLM works inside each step):
+  [Discovery Notes] ─► LLM extract reqs ─► LLM match offerings ─► LLM draft
+  (If wrong: pinpoint extraction vs matching vs drafting!)`
 },
 { s:1, q:"Why are workflows the right starting point for most production use cases?",
   lead:"Because enterprises care about **reliability, auditability and compliance**. Workflows show **which steps ran, what was decided and where it failed**, and that visibility is often a **compliance requirement**. If a workflow can do the job, I start there.",
@@ -3465,7 +3482,12 @@ const D3 = [
   cost/latency   predictable      variable
   novel cases    no               yes
 
-  can a workflow do it? → start there`
+  can a workflow do it? → start there
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Sales Proposal (code owns steps, LLM works inside each step):
+  [Discovery Notes] ─► LLM extract reqs ─► LLM match offerings ─► LLM draft
+  (If wrong: pinpoint extraction vs matching vs drafting!)`
 },
 { s:1, q:"What is prompt chaining? Give an example.",
   lead:"Break a big task into a **fixed sequence of LLM calls**, where each call's output is the next call's input. Each stage has **its own prompt and job**, and I can add **checks (gates) between stages**.",
@@ -3510,7 +3532,12 @@ const D3 = [
   │ proposal            │
   └──────────┬──────────┘
              ▼
-         proposal`
+         proposal
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Sales Proposal Generator:
+  [Discovery Notes] ─► [Extract reqs] ─► [Match approved offerings] ─► [Draft]
+  If output is bad ──► inspect exact stage that broke!`
 },
 { s:1, q:"What is the routing pattern? How do you handle uncertain classifications?",
   lead:"An LLM **classifies the request**, and **code picks the matching branch**. The model only decides the category. The code controls which process runs. Always with a **fallback for low-confidence cases**.",
@@ -3546,7 +3573,15 @@ def handle(ticket: str):
     ┌───────────┼───────────┐
     ▼           ▼           ▼
  billing     shipping     returns
-  chain       chain        chain`
+  chain       chain        chain
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Customer Support System:
+  [Ticket] ─► LLM picks category ─► code chooses branch:
+               ├─ Billing   ─► defined billing process
+               ├─ Shipping  ─► defined shipping process
+               ├─ Returns   ─► defined returns process
+               └─ Uncertain ─► fallback → human escalation`
 },
 { s:1, q:"What is the parallelization pattern, and when can't you use it?",
   lead:"Run **independent LLM calls at the same time**, each with its own job, then **aggregate** the results. I trade a slightly more complex execution for **lower latency**.",
@@ -3581,7 +3616,14 @@ async def review_contract(text: str):
        aggregator: final review
 
   latency ≈ slowest check, not the sum
-  dependent steps? → must be sequential`
+  dependent steps? → must be sequential
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Contract Review (independent checks run together):
+                   ┌─► Analyze financial terms  ─┐
+  [Contract] ──────┼─► Identify legal obligs.   ─┼─► [Final Review]
+                   └─► Flag compliance issues   ─┘
+  (All 3 run at once; only Final Review waits for all 3.)`
 },
 { s:1, q:"What is the evaluator–optimizer loop, and how is it different from chaining?",
   lead:"One LLM **generates**, another LLM or a rule-based check **evaluates** against clear criteria, and the code **sends it back for revision** until it passes or hits a **retry cap**.",
@@ -3620,7 +3662,15 @@ async def review_contract(text: str):
   └── feedback
 
   chaining:  A → B → C (forward once)
-  this:      generate ⇄ evaluate (loops)`
+  this:      generate ⇄ evaluate (loops)
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Research Report Drafting:
+  [Draft report] ─► [Check unsupported claims]
+       ▲                  │
+       └── revise ◄── fail (under retry cap)
+                          ├─► pass        ─► Publish final report
+                          └─► same issue  ─► Stop → Involve human`
 },
 { s:1, q:"You're building a system that screens job applications: resume, cover letter and portfolio, combined into one recommendation. Which pattern do you use?",
   lead:"**Parallelization plus an aggregator.** The resume, cover letter and portfolio reviews don't depend on each other, so they run **at the same time**. Then **one final call combines** the three assessments into a recommendation.",
@@ -3645,7 +3695,14 @@ async def review_contract(text: str):
       (optional) evaluator: bias check
                   │
                   ▼
-      human makes the final call`
+      human makes the final call
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Job Application Screening (speaker's quiz):
+                   ┌─► Review resume       ─┐
+  [Application] ───┼─► Review cover letter ─┼─► [1 Final Recommendation]
+                   └─► Review portfolio    ─┘
+  (3 reviews are independent → parallel! Only final step waits.)`
 },
 { s:1, q:"How do you combine the four workflow patterns in a real system?",
   lead:"The four patterns are **building blocks**. A common production shape: a **router** picks the path, **independent checks run in parallel**, a **chain** does the main work, and an **evaluator** checks the result before it goes out.",
@@ -3673,7 +3730,14 @@ async def review_contract(text: str):
          EVALUATOR loop
                 │
                 ▼
-             output`
+             output
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Support + Contract + Report Combined:
+  [Request] ─► Route (Billing/Shipping/Returns)
+                 └─► Parallel (Financial | Legal | Compliance)
+                       └─► Evaluator (check unsupported claims)
+                             └─► Human escalation if uncertain / failed`
 },
 
 /* ───────────── 3. AUTONOMOUS AGENTS ───────────── */
@@ -3720,7 +3784,14 @@ async def review_contract(text: str):
  │         │
  │   step < max? ── no ──► stop safely
  │         │ yes
- └─────────┘`
+ └─────────┘
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Production Incident Investigation (agent loop):
+  [Alert] ─► Check logs ─► Spot unusual error ─► Check recent deploys
+                ▲                                       │
+                └────── add clue to working context ◄───┘
+                                                        └─► Root cause found`
 },
 { s:2, q:"What is the ReAct pattern? Give an example.",
   lead:"**ReAct = Reason + Act.** The model **writes its reasoning** about what to do next, **takes an action** (a tool call or lookup), **observes the result**, and repeats. It works best when **each observation decides the next step**.",
@@ -3760,7 +3831,13 @@ Final Answer: Root cause is the v2.3 TLS change. Roll back payment-client.`,
  │       │
  │   solved? ── yes ──► Final Answer
  │       │ no
- └───────┘`
+ └───────┘
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Investigating a Production Incident (ReAct):
+  [Alert] ─► Think & Check logs ─► Observe unusual error
+          ─► Think & Check recent deploys ─► Follow next clue
+  (Each clue decides the next step; no upfront plan needed.)`
 },
 { s:2, q:"What is the plan-and-execute pattern, and why is it needed for long tasks?",
   lead:"The agent **first writes a plan** (a to-do list) for the larger task, then **works through the steps**, tracking what's done and **updating the plan** as it learns. The plan is the **anchor** that stops it losing track.",
@@ -3812,7 +3889,12 @@ def plan_and_execute(goal, max_steps=20):
   │  └──────┬──────┘
   │         │
   │   steps left? ── no ──► final result
-  └─────────┘ yes`
+  └─────────┘ yes
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Planning Your Whole Day / Claude Code & Codex:
+  [Large Task] ─► Build To-Do List (tracks done vs remaining)
+                     └─► Step 1 ✓ ─► Step 2 (update plan if needed) ─► Step 3`
 },
 { s:2, q:"ReAct vs plan-and-execute: when do you use each, and can they work together?",
   lead:"**ReAct** reasons step by step, which suits **short, discovery-driven tasks**. **Plan-and-execute** plans first, which suits **long tasks with dependencies**. In practice they **combine**: plan the big task, then use ReAct inside each step.",
@@ -3834,7 +3916,12 @@ def plan_and_execute(goal, max_steps=20):
   human analog  react step by step plan your day
 
   COMBINED
-  plan the big task ──► ReAct executes each step`
+  plan the big task ──► ReAct executes each step
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Short Clue Hunt (ReAct)   ──► Prod incident: logs → error → deploys
+  Long Multi-Step (Plan)    ──► Whole day / Claude Code to-do list
+  Combined                  ──► Plan-Exec builds list; ReAct runs each step`
 },
 
 /* ───────────── 4. MULTI-AGENT SYSTEMS ───────────── */
@@ -3857,7 +3944,15 @@ def plan_and_execute(goal, max_steps=20):
                       ▲
           ┌───────────┴────────────┐
   research agent ──findings──► coding agent
-  (reads codebase)             (implements change)`
+  (reads codebase)             (implements change)
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  NOT a multi-agent system:
+    5–6 agents running 5 unrelated tasks (no shared goal)
+
+  IS a multi-agent system:
+    Agent 1 (research codebase) ──findings──► Agent 2 (implement change)
+    (Connected work → shared outcome!)`
 },
 { s:3, q:"When should you use a multi-agent system instead of a single agent?",
   lead:"Only when I can **prove a single agent can't do it**, either empirically through evals, or operationally because I need parallel work. Good reasons: **specialised agents, separate context, or lots of independent work.**",
@@ -3878,7 +3973,12 @@ def plan_and_execute(goal, max_steps=20):
    lots of independent work?
       ├── no ──► fix tools or prompt instead
       ▼ yes
-   MULTI-AGENT  (hierarchical first)`
+   MULTI-AGENT  (hierarchical first)
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Codebase Change (connected, specialized context):
+  [Agent 1: Research codebase] ──focused findings──► [Agent 2: Implement fix]
+  Rule: Prove single agent fails empirically OR need parallelism first.`
 },
 { s:3, q:"How does the hierarchical (supervisor / sub-agent) pattern work, and why use it?",
   lead:"A **supervisor (orchestrator) agent** owns the task, **delegates scoped pieces to sub-agents**, and decides what to do with what they return. Each sub-agent has **its own instructions, tools and context**, and returns only a **focused finding**.",
@@ -3923,7 +4023,17 @@ supervisor.run("Fix the flaky checkout test")`,
         └─────┬──────┘
               ▼
      SUPERVISOR decides next
-     (its context stays clean)`
+     (its context stays clean)
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Manager + Reports (Claude Code / Codex sub-agents):
+                    [Main Orchestrator Agent]
+                      │     clean context!    │
+         ┌────────────┼────────────┬──────────┘
+         ▼            ▼            ▼
+    [Research      [Review       [Investigate
+     codebase]      code]         bug]
+         └────────────┴─ findings ─┴─► Main agent drives next step`
 },
 { s:3, q:"How does the peer-to-peer multi-agent pattern work? When is it worth it?",
   lead:"No supervisor. **All agents are peers**, each with its own tools and context, and they **communicate directly**: exchanging findings, challenging each other, and adjusting their research as evidence comes in.",
@@ -3948,7 +4058,16 @@ supervisor.run("Fix the flaky checkout test")`,
   challenge each other, adjust research
                 │
                 ▼
-     converged recommendation`
+     converged recommendation
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Global Company — New Market Expansion (flat peers debating):
+    [Demand Agent]  ◄──────► [Competition Agent]
+    (promising mkt)           (major rival dominates)
+           ▲                          ▲
+           └─────► [Regulations] ◄────┘
+                   (entry restrictions/cost)
+    All 3 debate & adjust research across dozens of countries.`
 },
 { s:3, q:"Hierarchical vs peer-to-peer: which do production systems actually use, and why?",
   lead:"**Hierarchical** has one driver delegating scoped work, so it's **easy to trace and control**. **Peer-to-peer** lets agents debate freely, but it's **costly and hard to trace**. Production systems, even advanced coding agents, use **scoped sub-agents**, not peer-to-peer.",
@@ -3967,7 +4086,11 @@ supervisor.run("Fix the flaky checkout test")`,
   cost           moderate            high
   best for       research, search,   debate, exploration,
                  coding sub-tasks    diverse perspectives
-  in production  common              rare`
+  in production  common              rare
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Claude Code / Codex (PROD)   ──► Hierarchical sub-agents (easy to trace)
+  Market Expansion Research    ──► Peer-to-peer debate (rare, high cost)`
 },
 { s:3, q:"What are the main risks of multi-agent systems, and how do you mitigate them?",
   lead:"Context gets **scattered**, coordination gets **hard**, **errors ripple** between agents, details **disappear in summaries**, and nobody has unlimited context to just broadcast everything.",
@@ -3988,7 +4111,12 @@ supervisor.run("Fix the flaky checkout test")`,
 
   mitigate:
   structured handoffs · validate each boundary
-  scoped context · end-to-end tracing`
+  scoped context · end-to-end tracing
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Market Expansion / Codebase Handoff Risk:
+  [Agent A] ─summary─► [Agent B] (drops key detail? error ripples!)
+  Fix: Scope what each sub-agent sees & returns (don't broadcast all).`
 },
 
 /* ───────────── 5. CHOOSING AN ARCHITECTURE ───────────── */
@@ -4017,7 +4145,12 @@ supervisor.run("Fix the flaky checkout test")`,
    ├── yes ──► MULTI-AGENT
    │           hierarchical first · P2P rarely
    ▼
-  high stakes? ──► add human approval`
+  high stakes? ──► add human approval
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Map steps ahead?   ──► Sales proposal / Support route / Contract review
+  Clue drives next?  ──► Production incident (ReAct) / Whole day (Plan-Exec)
+  Single agent fails?──► Codebase sub-agents (Hier) / Market debate (Peer)`
 },
 { s:4, q:"Summarise the 8 AI agent design patterns and when to use each.",
   lead:"Eight patterns in three groups, ordered from **most control to most agency**: four workflows, two autonomous-agent patterns, two multi-agent patterns.",
@@ -4040,7 +4173,17 @@ supervisor.run("Fix the flaky checkout test")`,
 
   MULTI-AGENT  (agents share one outcome)
   7  Hierarchical          delegate scoped sub-tasks
-  8  Peer-to-peer          debate, diverse perspectives`
+  8  Peer-to-peer          debate, diverse perspectives
+
+  ─── SPEAKER'S EXAMPLE FLOWS (ALL 8) ───
+  1 Chain        ─► Sales proposal (notes → match → draft)
+  2 Route        ─► Support ticket (billing / shipping / returns / human)
+  3 Parallel     ─► Contract review (finance | legal | compliance)
+  4 Eval-Opt     ─► Research report (draft → check unsupported claims)
+  5 ReAct        ─► Prod incident (logs → error → recent deploys)
+  6 Plan-Execute ─► Whole day to-do list / Claude Code large task
+  7 Hierarchical ─► Manager / Codex sub-agents (research, review, bug)
+  8 Peer-to-Peer ─► Market expansion debate (demand ↔ rival ↔ rules)`
 }
 ];
 
@@ -10683,7 +10826,14 @@ const G3 = [
   workflows    agents    multi-agent
 
   high stakes → slide left
-  open-ended  → slide right`
+  open-ended  → slide right
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Support Refund Agent  ──► No human approval? ──► Wrong refunds
+                                                   └─► Company loses money
+  Health Insurance Claim ──► Auto approve/deny? ──► Serious harm to
+                                                    people & company
+  GOAL: Give just enough agency + human control for the stakes.`
 },
 { s:0, q:"The map: 3 categories, 8 patterns",
   lead:"**Workflows** (code decides the steps): chaining, routing, parallelization, evaluator-optimizer. **Autonomous agents** (the model decides the next step): ReAct, plan-and-execute. **Multi-agent** (agents share a goal): hierarchical, peer-to-peer.",
@@ -10700,7 +10850,12 @@ const G3 = [
         │
   MULTI-AGENT (2)  hierarchical · peer-to-peer
 
-  ↓ more agency, more complexity`
+  ↓ more agency, more complexity
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Workflow (most control)     ──► Sales proposal · Support routing
+  Autonomous (middle)         ──► Production incident · Planning your day
+  Multi-agent (most complex)  ──► Codebase research+edit · Market expansion`
 },
 { s:1, q:"Workflows: code is the boss",
   lead:"In a workflow, **code defines the steps and branches**, and the LLM makes judgements **inside a step** (classify, extract, write). Use it when you can **map the process in advance**, which covers most business processes.",
@@ -10716,7 +10871,12 @@ const G3 = [
   [code] branch by rule
      ├─ A → LLM write
      └─ B → LLM summarise
-  [code] stop`
+  [code] stop
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Sales Proposal (code owns steps, LLM works inside each step):
+  [Discovery Notes] ─► LLM extract reqs ─► LLM match offerings ─► LLM draft
+  (If wrong: pinpoint extraction vs matching vs drafting!)`
 },
 { s:1, q:"Chaining and routing",
   lead:"**Prompt chaining** = an **assembly line**: call 1's output feeds call 2, with checks in between (extract → match → draft a proposal). **Routing** = a **receptionist**: the LLM picks the category, and code sends it down the right path, with a **fallback** when unsure.",
@@ -10734,7 +10894,17 @@ const G3 = [
   ticket → LLM: category?
     ├ billing  → chain A
     ├ shipping → chain B
-    └ unsure   → human`
+    └ unsure   → human
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  1) Sales Proposal (CHAIN):
+     Discovery notes ─► Extract reqs ─► Match approved offerings ─► Draft
+  2) Customer Support (ROUTE):
+     Ticket ─► LLM classifies:
+               ├─ Billing   ─► billing process / chain
+               ├─ Shipping  ─► shipping process / chain
+               ├─ Returns   ─► returns process / chain
+               └─ Uncertain ─► human escalation`
 },
 { s:1, q:"Parallelization and the evaluator–optimizer loop",
   lead:"**Parallelization** = **split the work**: run independent LLM calls at once, then merge (financial, legal and compliance checks on a contract). **Evaluator–optimizer** = **writer + editor**: generate → evaluate → revise until it passes, with a **retry cap**.",
@@ -10751,7 +10921,14 @@ const G3 = [
   ├─ check B ─┼─► merge   ▲          │ fail
   └─ check C ─┘           └─ revise ─┘
                        pass → output
-                       cap hit → human`
+                       cap hit → human
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  1) Contract Review (PARALLEL):
+     Contract ─► [Financial | Legal | Compliance] ─► Final review
+  2) Research Report (EVALUATOR-OPTIMIZER):
+     Draft report ─► Check unsupported claims ─► Fail? Revise (cap retries)
+                                                       └─► Same bug? Stop → Human`
 },
 { s:1, q:"Mix the blocks (job-screening example)",
   lead:"The patterns combine like Lego. **Job screening**: the resume, cover letter and portfolio reviews run in **parallel**, **one call combines** them, an **evaluator** checks for bias, and a **human makes the final call**.",
@@ -10769,7 +10946,14 @@ const G3 = [
               ▼
        evaluator: bias check
               ▼
-       human decides`
+       human decides
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Job Application Screening (speaker's quiz):
+                   ┌─► Review resume       ─┐
+  [Application] ───┼─► Review cover letter ─┼─► [1 Final Recommendation]
+                   └─► Review portfolio    ─┘
+  (3 reviews are independent → parallel! Only final step waits.)`
 },
 { s:2, q:"Autonomous agents: the agent loop",
   lead:"An autonomous agent **chooses its own next step**: act → observe → add to context → decide again, until done or a stop rule fires. The path is decided **during** the task, so two runs can differ. **You still own permissions and stop rules.**",
@@ -10785,7 +10969,14 @@ const G3 = [
            │       ▼
         observe ◄─ act (tool, within permissions)
 
-  stop rule: max steps / timeout`
+  stop rule: max steps / timeout
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Production Incident Investigation (agent loop):
+  [Alert] ─► Check logs ─► Spot unusual error ─► Check recent deploys
+                ▲                                       │
+                └────── add clue to working context ◄───┘
+                                                        └─► Root cause found`
 },
 { s:2, q:"ReAct vs plan-and-execute",
   lead:"**ReAct** = a **detective following clues**: think → act → observe → repeat (debugging an incident). **Plan-and-execute** = a **to-do list**: plan the steps first, execute, update the plan (long tasks). **Combine them**: plan the big task, then ReAct each step.",
@@ -10801,7 +10992,12 @@ const G3 = [
     ▲       │           │
     └ observe ┘         ▼
                       do 1 (ReAct) → [x]
-                      replan → do 2 ...`
+                      replan → do 2 ...
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Short Clue Hunt (ReAct)   ──► Prod incident: logs → error → deploys
+  Long Multi-Step (Plan)    ──► Whole day / Claude Code to-do list
+  Combined                  ──► Plan-Exec builds list; ReAct runs each step`
 },
 { s:3, q:"Multiple agents ≠ a multi-agent system",
   lead:"**Multiple agents** = several agents doing **unrelated** tasks. A **multi-agent system** = agents working toward **one shared outcome**, where one agent's output **affects** another's work. Use one **only when a single agent provably fails**.",
@@ -10815,7 +11011,15 @@ const G3 = [
   f:String.raw`  NOT a system         SYSTEM
   A → task 1           research ─findings─► coder
   B → task 2                └─── shared goal ───┘
-  C → task 3`
+  C → task 3
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  NOT a multi-agent system:
+    5–6 agents running 5 unrelated tasks (no shared goal)
+
+  IS a multi-agent system:
+    Agent 1 (research codebase) ──findings──► Agent 2 (implement change)
+    (Connected work → shared outcome!)`
 },
 { s:3, q:"Hierarchical vs peer-to-peer",
   lead:"**Hierarchical** = **a manager with reports**: a supervisor delegates scoped tasks to sub-agents, each with its own tools and context, and they return short findings. **Peer-to-peer** = **a debate panel**: no boss, agents talk directly. It's rich, but **costly and hard to trace**.",
@@ -10831,7 +11035,11 @@ const G3 = [
      supervisor           A ◄──► B
      ┌───┴───┐             ▲     ▲
    sub-A   sub-B           └─ C ─┘
-  (short findings)       (no boss, costly)`
+  (short findings)       (no boss, costly)
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Claude Code / Codex (PROD)   ──► Hierarchical sub-agents (easy to trace)
+  Market Expansion Research    ──► Peer-to-peer debate (rare, high cost)`
 },
 { s:4, q:"Choosing: the one-minute decision",
   lead:"**Can you map the steps?** → workflow. **Does the next step depend on what's found?** → autonomous agent (short → ReAct, long → plan-and-execute). **Does a single agent provably fail?** → multi-agent, hierarchical first. Then add **human approval** where the stakes are high.",
@@ -10847,7 +11055,12 @@ const G3 = [
          │
   single agent fails (evals)? ──► MULTI-AGENT
          │
-  high stakes? ──► add human approval`
+  high stakes? ──► add human approval
+
+  ─── SPEAKER'S EXAMPLE FLOW ───
+  Map steps ahead?   ──► Sales proposal / Support route / Contract review
+  Clue drives next?  ──► Production incident (ReAct) / Whole day (Plan-Exec)
+  Single agent fails?──► Codebase sub-agents (Hier) / Market debate (Peer)`
 }
 ];
 

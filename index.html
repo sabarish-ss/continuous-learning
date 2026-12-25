@@ -3715,7 +3715,8 @@ async def review_contract(text: str):
                                                                  ▼
                                 ┌─► {Bias / evidence check?} ◄───┘
                                 │        ├─ fail (≤2) ─► Re-score
-                                │        └─ pass      ─► [Human Final Call]`
+                                │        └─ pass      ─► [Human Final Call]`,
+  imgs: [{ src: "./images/patterns/05-job-application-screening.jpg", alt: "Screen job applications: resume, cover letter, portfolio in parallel to recommendation" }]
 },
 { s:1, q:"How do you combine the four workflow patterns in a real system?",
   lead:"The four patterns are **building blocks**. A common production shape: a **router** picks the path, **independent checks run in parallel**, a **chain** does the main work, and an **evaluator** checks the result before it goes out.",
@@ -3754,7 +3755,8 @@ async def review_contract(text: str):
                          ┌───────────────────────────┐        │
                          ▼                           │ fail   │
                          [Draft] ──► [Check claims] ◄┘        │
-                                         └─► uncertain/fail ─► Human`
+                                         └─► uncertain/fail ─► Human`,
+  imgs: [{ src: "./images/patterns/06-four-workflow-building-blocks.jpg", alt: "Four workflow building blocks: prompt chaining, routing, parallelization, evaluator-optimizer" }]
 },
 
 /* ───────────── 3. AUTONOMOUS AGENTS ───────────── */
@@ -10852,7 +10854,8 @@ const G3 = [
   [code] stop`,
   ef:String.raw`  Sales Proposal (code owns steps, LLM works inside each step):
   [Discovery Notes] ─► LLM extract reqs ─► LLM match offerings ─► LLM draft
-  (If wrong: pinpoint extraction vs matching vs drafting!)`
+  (If wrong: pinpoint extraction vs matching vs drafting!)`,
+  imgs: [{ src: "./images/patterns/06-four-workflow-building-blocks.jpg", alt: "Four workflow building blocks: prompt chaining, routing, parallelization, evaluator-optimizer" }]
 },
 { s:1, q:"Chaining and routing",
   lead:"**Prompt chaining** = an **assembly line**: call 1's output feeds call 2, with checks in between (extract → match → draft a proposal). **Routing** = a **receptionist**: the LLM picks the category, and code sends it down the right path, with a **fallback** when unsure.",
@@ -10949,7 +10952,8 @@ const G3 = [
                                                                  ▼
                                 ┌─► {Bias / evidence check?} ◄───┘
                                 │        ├─ fail (≤2) ─► Re-score
-                                │        └─ pass      ─► [Human Final Call]`
+                                │        └─ pass      ─► [Human Final Call]`,
+  imgs: [{ src: "./images/patterns/05-job-application-screening.jpg", alt: "Screen job applications: resume, cover letter, portfolio in parallel to recommendation" }]
 },
 { s:2, q:"Autonomous agents: the agent loop",
   lead:"An autonomous agent **chooses its own next step**: act → observe → add to context → decide again, until done or a stop rule fires. The path is decided **during** the task, so two runs can differ. **You still own permissions and stop rules.**",

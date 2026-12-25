@@ -11381,6 +11381,302 @@ const G6 = [
 
 /* ───────────── RENDER ───────────── */
 const $ = id => document.getElementById(id);
+
+/* ═════════════════════ DECK 12: MASTER CHEAT SHEET (ALL 11 TILES) ═════════════════════ */
+const S12 = [
+  "1 · Agent Loop & LangGraph",
+  "2 · Evals & Metrics",
+  "3 · Patterns & Agency Control",
+  "4 · 5-Layer System Design (KARC)",
+  "5 · Judgment & Trade-offs",
+  "6 · Build Blueprints",
+  "7 · Hybrid & Advanced RAG",
+  "8 · System-1 Models (Jev)",
+  "9 · MCP & A2A Protocols",
+  "10 · LLMOps & Reliability",
+  "11 · AWS Strands & AgentCore",
+  "12 · End-to-End Master Map"
+];
+
+const D12 = [
+{ s:0, q:"Agentic AI Engineering — Tool Loop, LangGraph & Safety",
+  lead:"An LLM never runs code — it **emits JSON intent**. Your runtime validates, executes, feeds results back, and enforces hard stop limits.",
+  p:[
+    "**Tool loop:** Prompt → LLM tool call JSON → validate schema → execute locally → append `tool_result` → repeat until final text or `max_steps`.",
+    "**LangGraph:** State schema + nodes + conditional edges + **cycles** + **checkpointer** (Postgres) for resume & `interrupt_before` human approval.",
+    "**Safety guards:** Idempotency keys on mutating tools, exponential backoff + jitter on **429/5xx only** (never 400/401), strict RBAC per tool.",
+    "**Memory split:** Conversation history (short-term window) vs persistent memory (episodic, semantic, procedural) — prune & resolve conflicts.",
+    "**Concurrency:** Run independent read tools in parallel (`asyncio.Semaphore`); never let two agents mutate the same resource unlocked."
+  ],
+  m:"Model thinks · Runtime validates · Circuit breaker stops · Checkpointer resumes.",
+  f:`┌──────────┐  JSON tool_call  ┌────────────┐
+│   LLM    │ ───────────────► │  Validator │
+│ (intent) │                  │ (Pydantic) │
+└────▲─────┘                  └─────┬──────┘
+     │ tool_result                  ▼
+┌────┴─────┐   allow/retry    ┌────────────┐
+│  State + │ ◄─────────────── │  Executor  │
+│ MaxSteps │                  │ + Backoff  │
+└──────────┘                  └────────────┘
+
+State Machine (LangGraph)
+  [Plan] ─► [Act] ─► {Valid?}
+                      ├── NO  ─► [Retry ≤ N] ─► [Refuse/HITL]
+                      └── YES ─► [Checkpoint] ─► [Done]`
+},
+{ s:1, q:"AI Evals — Measure Before Tweaking Prompts",
+  lead:"Never tune on vibes. Split a **golden dataset by category** so an overall average never hides a broken edge case.",
+  p:[
+    "**3 layers:** Deterministic unit tests (JSON, rules) → Reference metrics (Recall@K, MRR) → **LLM-as-a-Judge** (rubric + binary pass/fail).",
+    "**Golden set:** Include **direct**, **multi-hop**, **unanswerable** (must refuse), and **adversarial** cases — track **per category**.",
+    "**Judge hygiene:** Use binary/rubric criteria, calibrate against human labels, control length/position bias, version every rubric.",
+    "**Production loop:** Trace (Arize Phoenix / OTel) → sample failures → label → add to golden set → CI regression gate (>5% drop blocks merge).",
+    "**Model ≠ Product:** High MMLU means nothing if tool-call accuracy or refusal rate collapses on your domain data."
+  ],
+  m:"Trace → Failure → Golden Case → Metric → CI Gate → Ship.",
+  f:`┌───────────────┬───────────────────────────────┐
+│ Eval Layer    │ What It Catches               │
+├───────────────┼───────────────────────────────┤
+│ Unit / Code   │ Schema, regex, refusal string │
+│ Retrieval     │ Recall@K, MRR, Context Prec.  │
+│ Generation    │ Faithfulness, Relevance       │
+│ Agent / Tool  │ Tool choice, args, step count │
+└───────────────┴───────────────────────────────┘
+
+  [Prod Trace] ──► [Label Bad Runs]
+        ▲                  │
+        │                  ▼
+  [CI Gate ≤5%] ◄── [Golden Dataset]`
+},
+{ s:2, q:"Agent Design Patterns — Agency vs Control",
+  lead:"Use the **simplest pattern that works**. Every degree of autonomy adds latency, cost, and unpredictable failure modes.",
+  p:[
+    "**Fixed workflow (DAG):** Use when steps are known upfront — routing, chaining, parallel fan-out, evaluator-optimizer.",
+    "**ReAct agent loop:** Use only when the next step depends on live tool output and the path cannot be hardcoded.",
+    "**Supervisor-Worker:** Central router delegates to narrow specialists; pass **typed JSON**, never raw chat dumps.",
+    "**Control dials:** Limit tool count, enforce step/token/dollar budgets, insert approval gates before write/delete actions.",
+    "**Anti-pattern:** Never build 5 autonomous agents when 1 typed function + 1 prompt solves it reliably."
+  ],
+  m:"Deterministic steps → Workflow · Open-ended steps → Agent · Too many tools → Supervisor.",
+  f:`Control ◄────────────────────────────► Autonomy
+  ┌────────┐ ┌────────┐ ┌────────┐ ┌──────────┐
+  │ Chain  │ │ Router │ │ ReAct  │ │ Multi-   │
+  │ (DAG)  │ │+FanOut │ │  Loop  │ │ Agent    │
+  └────────┘ └────────┘ └────────┘ └──────────┘
+   Cheap      Predict    Flexible   Expensive
+   Fast       Safe       Risky      Hard debug
+
+  Decision rule:
+  Known path? ── YES ─► Fixed Workflow
+       │
+       NO ──► Single Agent + Budgets
+                   │
+            >10 tools? ─► Split Specialists`
+},
+{ s:3, q:"AI System Design — 5 Layers & KARC",
+  lead:"Frame every AI architecture top-down: **Scope → Context → Model → Harness → Ops**, anchored by **KARC**.",
+  p:[
+    "**K — Knowledge:** Ingestion, parsing, chunking, indexing, metadata filters, freshness/sync jobs, access control (ACLs).",
+    "**A — Action:** Typed tools, MCP servers, sandboxes, rate limits, idempotency, human approval for destructive calls.",
+    "**R — Reasoning:** Prompt/context assembly, model routing (small vs frontier), structured outputs, bounded retry loops.",
+    "**C — Control:** Guardrails, eval gates, step/cost budgets, kill switches, fallback models, full OTel tracing.",
+    "**Optimize in order:** Fix context/retrieval → cache prefixes/results → route easy tasks to small models → fine-tune last."
+  ],
+  m:"K-A-R-C: Knowledge feeds · Action mutates · Reasoning decides · Control protects.",
+  f:`┌─────────────────────────────────────────┐
+│ L5 · OPS & EVALS   traces · cost · CI   │
+├─────────────────────────────────────────┤
+│ L4 · CONTROL       budgets · guardrails │
+├─────────────────────────────────────────┤
+│ L3 · REASONING     router · LLM · loop  │
+├─────────────────────────────────────────┤
+│ L2 · ACTION        tools · MCP · HITL   │
+├─────────────────────────────────────────┤
+│ L1 · KNOWLEDGE     RAG · memory · ACLs  │
+└─────────────────────────────────────────┘
+
+  Cost/Latency Order:
+  Context ─► Cache ─► Route ─► Fine-tune`
+},
+{ s:4, q:"Engineering Judgment — Models, Latency & Security",
+  lead:"Code is cheap to generate; **trade-off judgment** separates working prototypes from reliable systems.",
+  p:[
+    "**Prompt vs RAG vs Fine-tune:** Prompt = behavior/format · RAG = fresh/private facts · Fine-tune = style, speed, or tight narrow tasks.",
+    "**Latency levers:** Streaming (TTFT), **prefix caching** (keep timestamps out of static prefix), parallel tool calls, small-model routing.",
+    "**Failure triage:** Wrong answer → check retrieval **before** blaming the LLM; truncated JSON → check `stop_reason == max_tokens`.",
+    "**Security triad:** Treat retrieved text/web pages as **untrusted data**, enforce least-privilege tools, isolate tenant namespaces in SQL.",
+    "**Answer depth:** State the **decision → trade-off → failure mode → metric that proves it**."
+  ],
+  m:"Facts → RAG · Style/Speed → Fine-tune · Latency → Cache + Route · Safety → Untrusted Data.",
+  f:`┌───────────────┬──────────────┬───────────────┐
+│ Bottleneck    │ First Fix    │ Avoid First   │
+├───────────────┼──────────────┼───────────────┤
+│ Missing facts │ Hybrid RAG   │ Fine-tuning   │
+│ Slow TTFT     │ Stream+Cache │ Bigger model  │
+│ High cost     │ Small router │ Cutting evals │
+│ Hallucination │ Grade+Refuse │ Higher temp   │
+│ Bad JSON      │ Schema+Retry │ Regex patches │
+└───────────────┴──────────────┴───────────────┘`
+},
+{ s:5, q:"Core AI Build Blueprints — 5 Repeatable Patterns",
+  lead:"Every real AI product maps to one of **5 core blueprints** — know the hard part of each.",
+  p:[
+    "**Document Intelligence:** Layout-aware parsing (tables/OCR) + page citations + DLQ quarantine for corrupt/scanned files.",
+    "**Enterprise Search:** ACL-filtered hybrid RAG + freshness sync + RRF + reranker + exact `I don't know` refusal.",
+    "**Conversation Intelligence:** Diarization/transcripts + structured extraction (Pydantic) + rubric scoring + drift tracking.",
+    "**Sovereign AI (Open Models):** Local vLLM/Ollama + quantized weights + zero external egress + eval parity check vs frontier.",
+    "**Multi-step Autonomous Agent:** Sandbox execution + step/cost cap + durable checkpointer + approval gate before side effects."
+  ],
+  m:"Parse cleanly · Filter ACLs · Cite sources · Cap actions · Verify with evals.",
+  f:`┌──────────────────────┬────────────────────────┐
+│ Blueprint            │ Make-or-Break Piece    │
+├──────────────────────┼────────────────────────┤
+│ Doc Intelligence     │ Parsing + OCR + DLQ    │
+│ Enterprise Search    │ ACLs + Hybrid + Fresh  │
+│ Conversation Intel   │ Schema + Rubric Evals  │
+│ Sovereign / Local AI │ vLLM + Parity Evals    │
+│ Multi-step Agent     │ Sandbox + HITL + Caps  │
+└──────────────────────┴────────────────────────┘`
+},
+{ s:6, q:"Advanced RAG — Hybrid RRF, Reranking & Guardrails",
+  lead:"Vectors miss exact codes and IDs. **Hybrid search (dense + BM25) → RRF → filter/rerank → grounded answer or verbatim refusal.**",
+  p:[
+    "**Ingestion:** Format-aware chunking (headings/pages/tables) + overlap + SHA-256 `content_hash` skip + atomic DB swap + DLQ.",
+    "**Hybrid retrieve:** Pull top `k1` (semantic vector) + top `k2` (BM25 / `tsvector`) inside the same **namespace/ACL filter**.",
+    "**RRF fusion:** Merge both lists without score scaling: **`score = sum(1 / (rank + k))`**, default **`k = 60`**.",
+    "**Filter & rerank:** Metadata/threshold filter → cross-encoder reranker (**Cohere Rerank · Amazon Rerank · BGE-Reranker**).",
+    "**Self-correcting loop:** Grade context → rewrite query (`≤2` retries) → if still weak, output exact refusal instead of guessing."
+  ],
+  m:"Chunk by structure · Fuse with 1/(rank+60) · Rerank top N · Refuse when weak.",
+  f:`[Docs] ─► [Parse + Hash Skip] ─► [Chunk + Embed]
+                                      │
+  [Query] ─► ┌─ Semantic (top k1) ─┐  ▼
+             └─ BM25/FTS (top k2) ─┴─► [RRF: Σ 1/(rank+60)]
+                                              │
+                                              ▼
+                       [Filter + Cross-Encoder Rerank]
+                                              │
+                                              ▼
+                       {Context OK?} ─ NO ─► [Rewrite ≤2] ─► [Refuse]
+                             │
+                            YES ─► [Grounded Answer + Citations]`
+},
+{ s:7, q:"System-1 Models (Jev) — Fast Bounded Decisions",
+  lead:"**System-1** models output **one label, score, or probability** in a single pass — fast and cheap enough to run on **every request**.",
+  p:[
+    "**3 speed wins:** No sequential token decoding · tiny output space (not ~100K vocab) · parallel independent judgments in one call.",
+    "**Sweet spot:** Routing, guardrail checks, relevance grading, rubric scoring, context compaction, spam/slop detection.",
+    "**Hard limits:** Cannot write prose, do open-ended multi-step reasoning, or replace frontier models on hard synthesis.",
+    "**Hybrid stack:** System-1 **gates, routes & scores** online → System-2 LLM **plans, reasons & generates** only when needed.",
+    "**Rule of thumb:** Never burn a 100-token LLM call to output `true` or `false`."
+  ],
+  m:"System-1 = instant traffic light · System-2 = careful driver.",
+  f:`[User Request]
+      │
+      ▼
+┌──────────────┐   safe & simple   ┌───────────────┐
+│  System-1    │ ────────────────► │ Fast Small    │
+│  (Jev Gate)  │                   │ Model / Cache │
+│  p(class)    │   complex/risky   ├───────────────┤
+│  1 pass, ms  │ ────────────────► │ System-2 LLM  │
+└──────────────┘                   │ + Agent Loop  │
+      │                            └───────────────┘
+      ▼ blocked
+[Instant Refuse / Flag]`
+},
+{ s:8, q:"MCP & A2A — Standard Protocols for Tools & Agents",
+  lead:"**MCP** connects an **agent ↔ tools/data** (USB-C). **A2A** connects an **agent ↔ another agent** as peers.",
+  p:[
+    "**MCP roles:** Host (app) → Client (1:1 session) → Server (exposes tools/data). Transports: **`stdio`** (local) & **Streamable HTTP** (remote).",
+    "**Server primitives:** **Tools** (model invokes actions) · **Resources** (app reads data) · **Prompts** (reusable templates).",
+    "**Client features:** **Sampling** (server asks host LLM) · **Roots** (allowed file bounds) · **Elicitation** (ask user for missing input).",
+    "**A2A basics:** Discovery via **Agent Card** (`/.well-known/agent.json`), async tasks, streaming, push updates — preserves peer autonomy.",
+    "**Security:** Pin server versions, audit third-party MCP servers, scope OAuth tokens tightly, defend against tool-poisoning descriptions."
+  ],
+  m:"MCP = Agent ↔ Tool (vertical) · A2A = Agent ↔ Agent (horizontal).",
+  f:`           ┌─────────────────────┐
+           │    Agent A (Host)   │
+           └──┬───────────────┬──┘
+              │ A2A           │ MCP (stdio / HTTP)
+              │ (Agent Card)  │ Tools · Resources · Prompts
+              ▼               ▼
+    ┌──────────────┐   ┌──────────────┐
+    │   Agent B    │   │  MCP Server  │
+    │   (Peer)     │   │  DB / API    │
+    └──────────────┘   └──────────────┘`
+},
+{ s:9, q:"LLMOps — Tracing, Cost, CI & Incident Loops",
+  lead:"Classic MLOps watches feature drift & accuracy. **LLMOps** watches **traces, tokens, prompts, online quality & provider failures**.",
+  p:[
+    "**What to trace:** Full span tree (prompt version, model, retrieved IDs, tool args, latency, TTFT, input/output/cached tokens, cost).",
+    "**Cost traps:** Hidden reasoning tokens, huge retries/loops, uncached system prefixes, blowing context with raw JSON tool dumps.",
+    "**Prompt & CI:** Version prompts in Git, run golden evals on PRs, roll out via **shadow → canary → A/B** with auto-rollback.",
+    "**LLM Gateway:** Centralizes keys, rate limits, fallback providers, caching, PII redaction, and per-tenant budget caps.",
+    "**Incident response:** Pin bad trace ID → reproduce with exact prompt/model version → hot-swap rollback → add failing case to evals."
+  ],
+  m:"Log every span · Cap every dollar · Gate every prompt · Roll back in 1 switch.",
+  f:`[App] ─► [LLM Gateway] ─► [Primary Model]
+               │         └─► [Fallback Model]
+               ├── Cache · Rate Limit · PII Mask
+               ├── Cost/Token Budget per Tenant
+               ▼
+         [OTel Traces] ─► [Online Evals & Drift]
+                               │
+                 Bad release? ─┴─► [Rollback + Golden Case]`
+},
+{ s:10, q:"AWS Agentic Stack — Strands, Bedrock & AgentCore",
+  lead:"**Strands** runs the lightweight agent loop. **Bedrock** hosts foundation models. **AgentCore** handles production runtime, memory, gateway & identity.",
+  p:[
+    "**Bedrock vs SageMaker:** Bedrock = managed APIs/models (fast ship) · SageMaker = custom training, GPUs, bespoke weights.",
+    "**Strands tools:** `@tool` decorator (simple) · class-based (reuse DB/HTTP pool) · `async` (I/O concurrency) · consent for risky actions.",
+    "**Memory:** Short-term events vs long-term strategies (episodic/semantic/procedural) isolated by **actor + session + namespace** (Mem0 / AgentCore).",
+    "**Compute pick:** **Lambda** (short, spiky, ≤15 min) · **ECS Fargate** (long-running services) · **AgentCore Runtime** (isolated session sandboxes).",
+    "**Prod extras:** **AgentCore Gateway** (managed MCP/OpenAPI tool proxy) + **Identity** (scoped OAuth/IAM) + CloudWatch/OTel traces."
+  ],
+  m:"Strands = Loop · Bedrock = Brain · AgentCore = Runtime + Memory + Gateway + Identity.",
+  f:`┌───────────────┬───────────────────────────────┐
+│ AWS Option    │ Use When                      │
+├───────────────┼───────────────────────────────┤
+│ Lambda        │ Short, spiky, stateless ≤15m  │
+│ ECS Fargate   │ Long-running HTTP / workers   │
+│ AgentCore Run │ Managed session isolation     │
+│ Bedrock       │ Managed models & RAG APIs     │
+│ SageMaker AI  │ Custom training / own GPUs    │
+└───────────────┴───────────────────────────────┘`
+},
+{ s:11, q:"Master 1-Page Blueprint — Everything Connected",
+  lead:"One complete picture combining **all 11 tiles** — memorize this spine and walk through any AI architecture end to end.",
+  p:[
+    "**1 · Entry & Gate:** Auth + tenant ID → **System-1 (Jev)** checks safety, intent & complexity → routes simple requests cheap.",
+    "**2 · Knowledge (RAG):** Hybrid dense + BM25 → **RRF `1/(rank+60)`** → filter + rerank → context grade → rewrite (`≤2`) or refuse.",
+    "**3 · Reasoning & Action:** Fixed workflow if known; **Strands / LangGraph** loop if dynamic → **MCP** for tools, **A2A** for peer agents.",
+    "**4 · Memory & State:** Short-term window + long-term store (Postgres/`pgvector` + AgentCore Memory) scoped per tenant/actor.",
+    "**5 · Ops & Flywheel:** **LLM Gateway** (retries/fallback/budgets) → OTel traces → **per-category evals** → CI gate → deploy."
+  ],
+  m:"Gate → Fuse & Grade → Act via MCP/A2A → Remember Safely → Trace & Eval.",
+  f:`              [User / Client App]
+                       │
+                       ▼
+              ┌─────────────────┐
+              │ System-1 Gate   │ (safety + route)
+              └────────┬────────┘
+                       ▼
+┌───────────┐   ┌─────────────────┐   ┌───────────┐
+│ Hybrid    │◄──│  Orchestrator   │──►│ MCP Tools │
+│ RAG + RRF │   │ (DAG/LangGraph/ │   │  & A2A    │
+│ + Rerank  │   │  Strands Loop)  │   │  Peers    │
+└─────┬─────┘   └────────┬────────┘   └───────────┘
+      │                  ▼
+      ▼         ┌─────────────────┐
+ [Memory/DB]    │  LLM Gateway    │ (cache/fallback)
+ (ns isolated)  └────────┬────────┘
+                         ▼
+                ┌─────────────────┐
+                │ Traces + Evals  │ (CI ≤5% gate)
+                └─────────────────┘`
+}
+];
+
 const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>");
 
@@ -11395,7 +11691,8 @@ const DECKS = [
   { id: "jev",       name: "System-1 Models (Jev)",       S: S8, D: D8, G: G8 },
   { id: "mcp",       name: "MCP & Agent Protocols",       S: S9, D: D9, G: G9 },
   { id: "llmops",    name: "LLMOps & Monitoring",         S: S10, D: D10, G: G10 },
-  { id: "agents",    name: "AGENTS (AWS · Strands) · 🧬", S: S11, D: D11, G: G11 }
+  { id: "agents",    name: "AGENTS (AWS · Strands) · 🧬", S: S11, D: D11, G: G11 },
+  { id: "cheatsheet", name: "Master Cheat Sheet · ⚡",    S: S12, D: D12 }
 ];
 const posKey = (dk, m) => "ai60:pos:" + dk.id + (m === "learn" ? ":learn" : "");
 if (localStorage.getItem("ai60") !== null && localStorage.getItem(posKey(DECKS[0])) === null) {
@@ -11736,6 +12033,7 @@ if (initRoute) {
   </div>
   <h4>Interactive HTML Guides</h4>
   <a class="cl-nav-link active" href="./index.html">AI 60 Study Guide <span class="tag">Here</span></a>
+  <a class="cl-nav-link" href="#cheatsheet">12 · Master Cheat Sheet <span class="tag">Fast</span></a>
   <a class="cl-nav-link" href="./html/01-your-first-ai-agent.html">01 · Your First AI Agent</a>
   <a class="cl-nav-link" href="./html/02-giving-agents-tools.html">02 · Giving Agents Tools</a>
   <a class="cl-nav-link" href="./html/03-agents-that-remember.html">03 · Agents That Remember</a>

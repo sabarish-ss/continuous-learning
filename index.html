@@ -2771,7 +2771,8 @@ const D2 = [
       │     └── Rubric: escalates billing disputes > $100
       │
       └── Benchmark: 50 test cases
-            input · expected · scored per metric`
+            input · expected · scored per metric`,
+  imgs: [{ src: "./images/evals/02-evals-number-one-skill.jpg", alt: "Evals: The #1 Skill in AI Engineering" }]
 },
 
 /* ───────────── 2. EVALUATION FRAMEWORK ───────────── */
@@ -2798,7 +2799,8 @@ const D2 = [
      compare per metric
            │
            ▼
-  gap → improve → re-run`
+  gap → improve → re-run`,
+  imgs: [{ src: "./images/evals/03-evals-in-ai-system.jpg", alt: "Evaluations inside an AI system pipeline" }]
 },
 { s:1, q:"Why do generic metrics like \"helpfulness\" fail, and how do you design metrics for your product?",
   lead:"Because a metric only means something **in context**. Helpfulness in customer support means \"solve it fast and escalate when needed\". In education it means \"guide patiently\". In healthcare it means \"accurate and defer to doctors\". So I **derive metrics from my product's failure modes**, not from a generic list.",
@@ -2820,7 +2822,8 @@ const D2 = [
   │ Healthcare       │ accurate, no specific    │
   │                  │ advice, refer to doctor  │
   └──────────────────┴──────────────────────────┘
-   → define metrics from YOUR context`
+   → define metrics from YOUR context`,
+  imgs: [{ src: "./images/evals/07-product-evals-support-agent.jpg", alt: "Product evals: policies, tools, KB, escalation, risk, users" }]
 },
 { s:1, q:"Why do rubrics matter more than the metric name? What makes a good rubric?",
   lead:"The metric name is just a label. The **rubric is the actual rule book**: what counts as acceptable, what doesn't, and **concrete examples** of each. A tight rubric is what lets humans and LLM judges grade consistently.",
@@ -2846,6 +2849,8 @@ NOT ACCEPTABLE (fail) if ANY is true:
 EXAMPLE FAIL:
   User: "Service is terrible, I'm switching."
   Bot:  "Sorry to see you go, thanks for letting us know."`
+,
+  imgs: [{ src: "./images/evals/09-pass-fail-schema-check.jpg", alt: "Pass or fail schema check: Valid vs Not valid" }]
 },
 { s:1, q:"Who owns evals: product managers, engineers, or domain experts?",
   lead:"No single role. It's **collaborative**. **Domain experts** know real user behaviour and what good looks like, **product** turns that into defined behaviour, and **engineers** make it measurable and automated.",
@@ -2869,7 +2874,8 @@ EXAMPLE FAIL:
        │             │
     Product      Engineering
   (behaviour,   (datasets, metrics,
-   priorities)   judges, automation)`
+   priorities)   judges, automation)`,
+  imgs: [{ src: "./images/evals/07-product-evals-support-agent.jpg", alt: "Product evals: policies, tools, KB, escalation, risk, users" }]
 },
 
 /* ───────────── 3. REFERENCE DATASETS ───────────── */
@@ -2901,7 +2907,8 @@ result:   FAIL   (category: escalation / tone)`,
   input · expected · actual · pass/fail
                  │
                  ▼
-  grow from real failures + production`
+  grow from real failures + production`,
+  imgs: [{ src: "./images/evals/11-five-step-eval-workflow.jpg", alt: "5-step eval workflow diagram" }]
 },
 { s:2, q:"Walk through the 6-step process for building a reference dataset and metrics.",
   lead:"**Generate examples → run the system → review with domain experts → find error patterns → turn recurring patterns into metrics → iterate and expand.**",
@@ -2951,7 +2958,8 @@ result:   FAIL   (category: escalation / tone)`,
     ▼ no / keeps returning
    recurring in new forms?
     └── yes ──► ongoing metric + rubric
-                track over time`
+                track over time`,
+  imgs: [{ src: "./images/evals/11-five-step-eval-workflow.jpg", alt: "5-step eval workflow diagram" }]
 },
 { s:2, q:"Why avoid generating lots of synthetic data early? What are the common pitfalls?",
   lead:"Early synthetic data mostly gives **paraphrases of the same case**: \"track my order\", \"where is my order\". It inflates the dataset **without adding signal**. I start with human-written, expert-reviewed examples, and only add synthetic data after **2–3 iterations**, targeted at known gaps.",
@@ -2973,7 +2981,8 @@ result:   FAIL   (category: escalation / tone)`,
     angry + switching
     refund > $100
     off-topic request
-    → each one reveals something new`
+    → each one reveals something new`,
+  imgs: [{ src: "./images/evals/05-non-deterministic-outputs.jpg", alt: "Non-deterministic LLM outputs across runs" }]
 },
 
 /* ───────────── 4. IMPLEMENTING METRICS ───────────── */
@@ -3078,7 +3087,8 @@ for row, h, j in zip(labelled, human, judge):
         └────────┐       ┌────────┘
                  ▼       ▼
               DATA FLYWHEEL
-    flagged cases → new dataset examples`
+    flagged cases → new dataset examples`,
+  imgs: [{ src: "./images/evals/03-evals-in-ai-system.jpg", alt: "Evaluations inside an AI system pipeline" }]
 },
 { s:4, q:"What is the difference between offline and online evaluation? What runs where?",
   lead:"**Online** checks run **in real time** before or as the user gets the response, so they must be **fast, cheap and simple**. **Offline** checks run later on logged data, so they can be **deep and expensive**.",
@@ -3103,7 +3113,8 @@ for row, h, j in zip(labelled, human, judge):
        ▼
   logs ──► OFFLINE  (batch, minutes–hours)
            deep LLM judges · human review
-           error patterns → datasets`
+           error patterns → datasets`,
+  imgs: [{ src: "./images/evals/08-model-evals-as-filter.jpg", alt: "Use model evals as a filter before product evals" }]
 },
 { s:4, q:"What is the difference between guardrails and the improvement flywheel?",
   lead:"**Guardrails** are online checks for failures that must **never reach the user**: block, rewrite or escalate in real time. The **improvement flywheel** is for failures that are **acceptable to fix later**: log them, analyse them offline, and improve.",
@@ -3123,7 +3134,8 @@ for row, h, j in zip(labelled, human, judge):
       ▼                          ▼
   GUARDRAIL (online)        FLYWHEEL (offline)
   block / escalate          log → analyse →
-  in real time              dataset → fix → re-eval`
+  in real time              dataset → fix → re-eval`,
+  imgs: [{ src: "./images/evals/02-evals-number-one-skill.jpg", alt: "Evals: The #1 Skill in AI Engineering" }]
 },
 { s:4, q:"How do you filter production logs to find the conversations worth reviewing?",
   lead:"It's a **needle-in-a-haystack** problem, so I filter logs three ways: **business priority**, **user signals**, and **dynamic rules** I can change without redeploying.",
@@ -3147,7 +3159,8 @@ for row, h, j in zip(labelled, human, judge):
      flagged subset (~1–5%)
                  │
                  ▼
-     offline review + metrics`
+     offline review + metrics`,
+  imgs: [{ src: "./images/evals/04-deterministic-code-checks.jpg", alt: "Deterministic code checks" }]
 },
 { s:4, q:"Which implicit user signals tell you an AI interaction failed?",
   lead:"Users rarely click thumbs down, but their **behaviour tells me** when something failed: **repeating the question, editing the output, retrying, abandoning, or unusually long conversations**.",
@@ -3166,7 +3179,8 @@ for row, h, j in zip(labelled, human, judge):
   regenerates / retries   →  friction
   closes tab / new chat   →  abandoned
   very long conversation  →  struggling to resolve
-  copies output           →  success ✓`
+  copies output           →  success ✓`,
+  imgs: [{ src: "./images/evals/07-product-evals-support-agent.jpg", alt: "Product evals: policies, tools, KB, escalation, risk, users" }]
 },
 { s:4, q:"How do you choose which metrics to run in production?",
   lead:"I judge each metric on **impact, reliability and cost**. Low-cost, high-impact metrics are **must-haves**. High-cost, high-impact ones are **strategic investments** for rare but critical errors.",
@@ -3187,7 +3201,8 @@ for row, h, j in zip(labelled, human, judge):
    low    │ nice-to-   │ AVOID      │  high
           │ have       │            │
           └────────────┴────────────┘
-                   IMPACT low`
+                   IMPACT low`,
+  imgs: [{ src: "./images/evals/09-pass-fail-schema-check.jpg", alt: "Pass or fail schema check: Valid vs Not valid" }]
 },
 { s:4, q:"How do you discover emerging issues that your existing metrics don't catch?",
   lead:"When my **log filters flag conversations but none of my metrics explain why**, that's a new failure type. A human reviews those cases, **names the pattern**, and I add a **new signal or metric** for it.",
@@ -3212,7 +3227,8 @@ for row, h, j in zip(labelled, human, judge):
   new metric + rubric + dataset cases
               │
               ▼
-  monitored from now on`
+  monitored from now on`,
+  imgs: [{ src: "./images/evals/05-non-deterministic-outputs.jpg", alt: "Non-deterministic LLM outputs across runs" }]
 },
 
 /* ───────────── 6. FLYWHEEL & MISCONCEPTIONS ───────────── */
@@ -3238,7 +3254,8 @@ for row, h, j in zip(labelled, human, judge):
    │ 7 emerging issue discovery              │
    └───────────────────┬─────────────────────┘
                        │ new patterns
-                       └──────► back to step 1`
+                       └──────► back to step 1`,
+  imgs: [{ src: "./images/evals/11-five-step-eval-workflow.jpg", alt: "5-step eval workflow diagram" }]
 },
 { s:5, q:"Do you need comprehensive coverage, evaluation of every trace, or dozens of metrics?",
   lead:"No to all three. I need **a meaningful threshold**, not perfect coverage; **smart filtering**, not every trace; and **5–6 focused metrics**, not dozens. Shipping and learning from real users teaches more than chasing 100% offline.",
@@ -3258,7 +3275,8 @@ for row, h, j in zip(labelled, human, judge):
   need full coverage         →  threshold, then ship
   evaluate every trace       →  filter high-signal
   dozens of metrics          →  start with 5–6
-  LLM judge for everything   →  code first, focused judges`
+  LLM judge for everything   →  code first, focused judges`,
+  imgs: [{ src: "./images/evals/02-evals-number-one-skill.jpg", alt: "Evals: The #1 Skill in AI Engineering" }]
 },
 { s:5, q:"Evals vs A/B testing: which do you use, and when?",
   lead:"They're **complementary, not competing**. **Evals** check known behaviours against expected outputs, offline. **A/B testing** shows how **real users respond** to a change, through production metrics. Some things, like tone preference, only A/B tests can tell me.",
@@ -3284,7 +3302,8 @@ for row, h, j in zip(labelled, human, judge):
            retention, task success
               │
               ▼
-  roll out the winner`
+  roll out the winner`,
+  imgs: [{ src: "./images/evals/08-model-evals-as-filter.jpg", alt: "Use model evals as a filter before product evals" }]
 },
 
 /* ───────────── 7. HANDS-ON (ARIZE PHOENIX) ───────────── */
@@ -3337,7 +3356,8 @@ px.Client().log_evaluations(
       │
       ▼
   log_evaluations() ──► score on each trace
-                        baseline: 50% complete`
+                        baseline: 50% complete`,
+  imgs: [{ src: "./images/evals/10-ai-judge-definition.jpg", alt: "AI judge: an AI model judging another AI model" }]
 },
 { s:6, q:"How do you run an experiment to prove a prompt change actually improved performance?",
   lead:"Build a **dataset from the failing traces**, change one thing (like the prompt), re-run **only that dataset** with **the same LLM judge**, and compare scores. If failures drop, the change helped. That's **measured improvement instead of vibe-checking**.",
@@ -3380,7 +3400,8 @@ run_experiment(dataset, task,
   fails: 6 → 3   (0% → 50% pass)
           │
           ▼
-  iterate → trend up · check regressions`
+  iterate → trend up · check regressions`,
+  imgs: [{ src: "./images/evals/11-five-step-eval-workflow.jpg", alt: "5-step eval workflow diagram" }]
 }
 ];
 
@@ -10621,7 +10642,8 @@ const G2 = [
      ├─ METRIC     helpfulness
      │    └─ RUBRIC  answers exact Q + next step
      │
-     └─ BENCHMARK  50 test cases, scored`
+     └─ BENCHMARK  50 test cases, scored`,
+  imgs: [{ src: "./images/evals/02-evals-number-one-skill.jpg", alt: "Evals: The #1 Skill in AI Engineering" }]
 },
 { s:1, q:"Input → Expected → Actual",
   lead:"Every eval is three columns: **what went in, what should happen, what actually happened**. Your job is to keep shrinking the gap between **expected and actual**. And **input = everything the model sees**, not just the user's message.",
@@ -10639,7 +10661,8 @@ const G2 = [
            │
    ACTUAL ◄─ gap ─► EXPECTED
            │
-     improve → re-run`
+     improve → re-run`,
+  imgs: [{ src: "./images/evals/03-evals-in-ai-system.jpg", alt: "Evaluations inside an AI system pipeline" }]
 },
 { s:1, q:"Metrics depend on context, and rubrics make them real",
   lead:"\"Helpfulness\" means different things in support (fast, escalate), education (patient, guiding) and healthcare (accurate, refer to a doctor). So **design metrics from your own product's failures**, write **tight rubrics**, and build them **together**: domain experts + product + engineering.",
@@ -10657,7 +10680,8 @@ const G2 = [
            │
            ▼
   define YOUR metrics + rubrics
-  with SMEs · product · engineering`
+  with SMEs · product · engineering`,
+  imgs: [{ src: "./images/evals/07-product-evals-support-agent.jpg", alt: "Product evals: policies, tools, KB, escalation, risk, users" }, { src: "./images/evals/09-pass-fail-schema-check.jpg", alt: "Pass or fail schema check: Valid vs Not valid" }]
 },
 { s:2, q:"Build a reference dataset (start with about 50)",
   lead:"A reference dataset is **realistic inputs + expected behaviour + actual output**. Start **small (around 50), high-signal and human-written**, then grow it from real failures.",
@@ -10673,7 +10697,8 @@ const G2 = [
   edge cases     ┘   input · expected · actual
                          │
                          ▼
-               grow from real failures`
+               grow from real failures`,
+  imgs: [{ src: "./images/evals/11-five-step-eval-workflow.jpg", alt: "5-step eval workflow diagram" }]
 },
 { s:2, q:"The 6-step loop, and fix vs metric",
   lead:"**Generate → run → expert review → find error patterns → fix or add a metric → expand.** If an error has **one clear cause** (a broken tool), **fix it and move on**. If it **keeps coming back in new forms** (verbosity, missed escalation), **create a metric**.",
@@ -10727,7 +10752,8 @@ const G2 = [
   review all          can't review all
          │                  │
          └──► FLYWHEEL ◄────┘
-   flagged cases → new test examples`
+   flagged cases → new test examples`,
+  imgs: [{ src: "./images/evals/03-evals-in-ai-system.jpg", alt: "Evaluations inside an AI system pipeline" }]
 },
 { s:4, q:"Find the needles: log filtering and user signals",
   lead:"Filter logs three ways: **business priority** (enterprise customers, risky intents), **user signals** (explicit like thumbs down, implicit like retries), and **dynamic rules** you can change without redeploying (sample more after a release).",
@@ -10744,7 +10770,8 @@ const G2 = [
   priority · explicit · implicit · dynamic
         │
         ▼
-  ~1–5% flagged → offline review`
+  ~1–5% flagged → offline review`,
+  imgs: [{ src: "./images/evals/04-deterministic-code-checks.jpg", alt: "Deterministic code checks" }]
 },
 { s:4, q:"Pick metrics wisely, and know online vs offline",
   lead:"Judge each metric on **impact, reliability and cost**. **Online** checks run in real time, so they must be **fast and cheap** (guardrails). **Offline** checks run later, so they can be **deep and expensive** (the improvement flywheel).",
@@ -10760,7 +10787,8 @@ const G2 = [
    ├── yes ─► GUARDRAIL (online, cheap)
    │          block / escalate
    └── no ──► FLYWHEEL (offline, deep)
-              log → analyse → fix`
+              log → analyse → fix`,
+  imgs: [{ src: "./images/evals/08-model-evals-as-filter.jpg", alt: "Use model evals as a filter before product evals" }]
 },
 { s:4, q:"Catch problems your metrics don't know about",
   lead:"When filters flag conversations but **no metric explains why**, it's a **new kind of failure**. A human reviews the cluster, **names the pattern**, and you add a **new metric** for it.",
@@ -10777,7 +10805,8 @@ const G2 = [
          │ no
   human names the pattern
          │
-  new metric → monitored from now on`
+  new metric → monitored from now on`,
+  imgs: [{ src: "./images/evals/05-non-deterministic-outputs.jpg", alt: "Non-deterministic LLM outputs across runs" }]
 },
 { s:5, q:"The flywheel, the myths, and A/B testing",
   lead:"**Phase 1 (pre-launch)**: context → datasets → metrics. **Phase 2 (production)**: filter logs → pick metrics → guardrails + flywheel → discover issues → back to Phase 1. **It's never done.** And evals vs A/B isn't either/or: **evals gate** the release, **A/B decides** the winner.",
@@ -10794,7 +10823,8 @@ const G2 = [
   2 datasets    deploy   5 metric selection
   3 metrics    ───────►  6 guardrails + flywheel
      ▲                   7 discover issues
-     └──── new patterns ─────┘`
+     └──── new patterns ─────┘`,
+  imgs: [{ src: "./images/evals/02-evals-number-one-skill.jpg", alt: "Evals: The #1 Skill in AI Engineering" }, { src: "./images/evals/11-five-step-eval-workflow.jpg", alt: "5-step eval workflow diagram" }]
 },
 { s:6, q:"Hands-on: trace → judge → experiment (Arize Phoenix)",
   lead:"Three steps in Phoenix: **1 trace** the agent (two lines of auto-instrumentation), **2 judge** the traces with an LLM judge + rubric (completeness: 50% pass), **3 experiment**: put the failures in a dataset, change one thing, and re-run with **the same judge**.",
@@ -10816,7 +10846,8 @@ const G2 = [
              │
              ▼
   change prompt → run_experiment
-  (same judge) → fails 6 → 3`
+  (same judge) → fails 6 → 3`,
+  imgs: [{ src: "./images/evals/10-ai-judge-definition.jpg", alt: "AI judge: an AI model judging another AI model" }, { src: "./images/evals/11-five-step-eval-workflow.jpg", alt: "5-step eval workflow diagram" }]
 }
 ];
 

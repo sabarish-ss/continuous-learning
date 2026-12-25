@@ -11413,9 +11413,40 @@ function progress(dk, m) {
            label: saved === null ? "Start →" : "Continue at " + (m === "learn" ? "L" : "Q") + (p + 1) + " →" };
 }
 
+function setHash(h, push) {
+  const target = h ? "#" + h : "#";
+  if (location.hash === target || (!h && !location.hash)) return;
+  if (push) history.pushState(null, "", target);
+  else history.replaceState(null, "", target);
+}
+
+function parseHash() {
+  const raw = location.hash.replace(/^#\/?/, "").trim();
+  if (!raw) return null;
+  const parts = raw.split("/").filter(Boolean);
+  const k = DECKS.findIndex(dk => dk.id === parts[0]);
+  if (k < 0) return null;
+  const dk = DECKS[k];
+  let m = null, idx = null;
+  if (parts[1] === "learn" && dk.G) {
+    m = "learn";
+    if (parts[2] && /^\d+$/.test(parts[2])) idx = +parts[2] - 1;
+  } else if (parts[1] === "qa" || parts[1] === "q") {
+    m = "qa";
+    if (parts[2] && /^\d+$/.test(parts[2])) idx = +parts[2] - 1;
+  } else if (parts[1] && /^\d+$/.test(parts[1])) {
+    m = "qa";
+    idx = +parts[1] - 1;
+  }
+  return { k, m, idx };
+}
+
+let fromHash = false;
+
 function home() {
   deck = null;
   localStorage.removeItem("ai60:deck");
+  if (!fromHash) setHash("", true);
   document.title = "AI Engineer — Study";
   document.body.classList.add("home-on");
   document.body.classList.remove("learn-on");
@@ -11448,7 +11479,7 @@ function fitHome() {
   while (h > 9 && el.scrollHeight > el.clientHeight + 1) st.setProperty("--h", (h -= 0.5) + "px");
 }
 
-function openDeck(k, m) {
+function openDeck(k, m, targetIdx) {
   deck = DECKS[k];
   mode = (m === "learn" && deck.G) ? "learn" : "qa";
   localStorage.setItem("ai60:deck", deck.id);
@@ -11458,7 +11489,9 @@ function openDeck(k, m) {
   $("modeBtn").style.display = deck.G ? "" : "none";
   $("modeBtn").textContent = mode === "learn" ? "Switch to Q&A →" : "Switch to Learn →";
   const L = items();
-  i = Math.min(+localStorage.getItem(posKey(deck, mode)) || 0, L.length - 1);
+  const rawIdx = (targetIdx !== null && targetIdx !== undefined) ? targetIdx : (+localStorage.getItem(posKey(deck, mode)) || 0);
+  i = Math.max(0, Math.min(rawIdx, L.length - 1));
+  if (!fromHash) setHash(deck.id + "/" + mode + "/" + (i + 1), true);
   const j = $("jump");
   j.innerHTML = "";
   L.forEach((d, n) => {
@@ -11498,6 +11531,7 @@ function show() {
   $("ansSide").scrollTop = 0;
   $("flowSide").scrollTop = 0;
   localStorage.setItem(posKey(deck, mode), i);
+  if (!fromHash) setHash(deck.id + "/" + mode + "/" + (i + 1), false);
   fit();
 }
 
@@ -11559,8 +11593,25 @@ document.addEventListener("keydown", e => {
   if (e.key === "m" || e.key === "M") toggleMode();
 });
 
-const last = DECKS.findIndex(dk => dk.id === localStorage.getItem("ai60:deck"));
-last >= 0 ? openDeck(last, localStorage.getItem("ai60:mode")) : home();
+function applyHash() {
+  fromHash = true;
+  const route = parseHash();
+  if (route) openDeck(route.k, route.m || localStorage.getItem("ai60:mode"), route.idx);
+  else home();
+  fromHash = false;
+}
+addEventListener("hashchange", applyHash);
+addEventListener("popstate", applyHash);
+
+const initRoute = parseHash();
+if (initRoute) {
+  fromHash = true;
+  openDeck(initRoute.k, initRoute.m || localStorage.getItem("ai60:mode"), initRoute.idx);
+  fromHash = false;
+} else {
+  const last = DECKS.findIndex(dk => dk.id === localStorage.getItem("ai60:deck"));
+  last >= 0 ? openDeck(last, localStorage.getItem("ai60:mode")) : home();
+}
 </script>
 
 <!-- Continuous Learning: Floating Library Drawer -->

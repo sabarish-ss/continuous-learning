@@ -4079,7 +4079,8 @@ supervisor.run("Fix the flaky checkout test")`,
            ▲                          ▲
            └─────► [Regulations] ◄────┘
                    (entry restrictions/cost)
-    All 3 debate & adjust research across dozens of countries.`
+    All 3 debate & adjust research across dozens of countries.`,
+  imgs: [{ src: "./images/patterns/37-peer-to-peer-results-feedback.jpg", alt: "Peer-to-peer agents with own tools and context exchanging results and feedback" }, { src: "./images/patterns/38-peer-market-expansion-debate.jpg", alt: "Market expansion debate: Customer demand vs Competitors vs Local regulations" }]
 },
 { s:3, q:"Hierarchical vs peer-to-peer: which do production systems actually use, and why?",
   lead:"**Hierarchical** has one driver delegating scoped work, so it's **easy to trace and control**. **Peer-to-peer** lets agents debate freely, but it's **costly and hard to trace**. Production systems, even advanced coding agents, use **scoped sub-agents**, not peer-to-peer.",
@@ -11045,7 +11046,7 @@ const G3 = [
   (short findings)       (no boss, costly)`,
   ef:String.raw`  Claude Code / Codex (PROD)   ──► Hierarchical sub-agents (easy to trace)
   Market Expansion Research    ──► Peer-to-peer debate (rare, high cost)`,
-  imgs: [{ src: "./images/patterns/33-multiagent-spectrum-highlighted.jpg", alt: "Control vs Agency spectrum highlighting Multiagent systems" }, { src: "./images/patterns/34-supervisor-subagents.jpg", alt: "Supervisor agent delegating tasks to three subagents" }, { src: "./images/patterns/35-subagent-isolation-findings.jpg", alt: "Subagent with own instructions, tools, and context returning Findings to Main agent" }, { src: "./images/patterns/36-clean-context-parallel-subagents.jpg", alt: "Main agent keeps clean context while subagents run in parallel" }]
+  imgs: [{ src: "./images/patterns/33-multiagent-spectrum-highlighted.jpg", alt: "Control vs Agency spectrum highlighting Multiagent systems" }, { src: "./images/patterns/34-supervisor-subagents.jpg", alt: "Supervisor agent delegating tasks to three subagents" }, { src: "./images/patterns/35-subagent-isolation-findings.jpg", alt: "Subagent with own instructions, tools, and context returning Findings to Main agent" }, { src: "./images/patterns/36-clean-context-parallel-subagents.jpg", alt: "Main agent keeps clean context while subagents run in parallel" }, { src: "./images/patterns/37-peer-to-peer-results-feedback.jpg", alt: "Peer-to-peer agents with own tools and context exchanging results and feedback" }, { src: "./images/patterns/38-peer-market-expansion-debate.jpg", alt: "Market expansion debate: Customer demand vs Competitors vs Local regulations" }]
 },
 { s:4, q:"Choosing: the one-minute decision",
   lead:"**Can you map the steps?** → workflow. **Does the next step depend on what's found?** → autonomous agent (short → ReAct, long → plan-and-execute). **Does a single agent provably fail?** → multi-agent, hierarchical first. Then add **human approval** where the stakes are high.",

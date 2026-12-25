@@ -45,7 +45,9 @@
         background: #26282c; border: 1px solid #34373c; border-radius: 6px; padding: .8em 1em; overflow-x: auto; white-space: pre; }
   #code { font-size: .8em; }
   #flow, #exFlow { font-size: 1em; }
-  #imgs img { width: 100%; height: auto; border-radius: 10px; border: 1px solid #2c2e33; display: block; margin-bottom: 10px; }
+  #imgs figure { margin: 0 0 12px; }
+  #imgs img { width: 100%; height: auto; border-radius: 10px; border: 1px solid #2c2e33; display: block; }
+  #imgs figcaption { font-size: .78em; color: #b6b8bc; line-height: 1.4; margin-top: 5px; padding-left: 8px; border-left: 2px solid #3f6fe5; font-style: italic; }
   .label { font-size: 11px; color: #8c8f94; letter-spacing: 1.5px; text-transform: uppercase; margin: 1em 0 .45em; }
   #flowSide .label { margin-top: 0; }
 
@@ -3539,7 +3541,7 @@ const D3 = [
   ef:String.raw`  Sales Proposal Generator:
   [Discovery Notes] ─► [Extract reqs] ─► [Match approved offerings] ─► [Draft]
   If output is bad ──► inspect exact stage that broke!`,
-  imgs: [{ src: "./images/patterns/01-prompt-chaining-sales-proposal.jpg", alt: "Prompt chaining: discovery notes to proposal" }]
+  imgs: [{ src: "./images/patterns/01-prompt-chaining-sales-proposal.jpg", alt: "Prompt chaining: discovery notes to proposal" , cap: "“If the proposal goes wrong, you can inspect whether the problem started in extraction, matching, or drafting.”" }]
 },
 { s:1, q:"What is the routing pattern? How do you handle uncertain classifications?",
   lead:"An LLM **classifies the request**, and **code picks the matching branch**. The model only decides the category. The code controls which process runs. Always with a **fallback for low-confidence cases**.",
@@ -3582,7 +3584,7 @@ def handle(ticket: str):
                ├─ Shipping  ─► defined shipping process
                ├─ Returns   ─► defined returns process
                └─ Uncertain ─► fallback → human escalation`,
-  imgs: [{ src: "./images/patterns/02-routing-categorize-branch.jpg", alt: "Routing: AI categorize and code select branch" }]
+  imgs: [{ src: "./images/patterns/02-routing-categorize-branch.jpg", alt: "Routing: AI categorize and code select branch" , cap: "“The model only decides the category and the code controls which path runs — plus a fallback for uncertain requests.”" }]
 },
 { s:1, q:"What is the parallelization pattern, and when can't you use it?",
   lead:"Run **independent LLM calls at the same time**, each with its own job, then **aggregate** the results. I trade a slightly more complex execution for **lower latency**.",
@@ -3623,7 +3625,7 @@ async def review_contract(text: str):
   [Contract] ──────┼─► Identify legal obligs.   ─┼─► [Final Review]
                    └─► Flag compliance issues   ─┘
   (All 3 run at once; only Final Review waits for all 3.)`,
-  imgs: [{ src: "./images/patterns/03-parallelization-contract-review.jpg", alt: "Parallelization: contract financial, legal, compliance review" }]
+  imgs: [{ src: "./images/patterns/03-parallelization-contract-review.jpg", alt: "Parallelization: contract financial, legal, compliance review" , cap: "“Since these checks are independent, they don't need to wait on each other — only the final review needs all three.”" }]
 },
 { s:1, q:"What is the evaluator–optimizer loop, and how is it different from chaining?",
   lead:"One LLM **generates**, another LLM or a rule-based check **evaluates** against clear criteria, and the code **sends it back for revision** until it passes or hits a **retry cap**.",
@@ -3669,7 +3671,7 @@ async def review_contract(text: str):
   [Draft report] ──► [Check unsupported claims]
                           ├─► pass        ─► Publish final report
                           └─► same issue  ─► Stop → Involve human`,
-  imgs: [{ src: "./images/patterns/04-evaluator-optimizer-research-report.jpg", alt: "Evaluator-optimizer: research report retry cap and human escalation" }]
+  imgs: [{ src: "./images/patterns/04-evaluator-optimizer-research-report.jpg", alt: "Evaluator-optimizer: research report retry cap and human escalation" , cap: "“If the evaluator keeps finding the same problem, stop and involve a human rather than assuming another retry fixes it.”" }]
 },
 { s:1, q:"You're building a system that screens job applications: resume, cover letter and portfolio, combined into one recommendation. Which pattern do you use?",
   lead:"**Parallelization plus an aggregator.** The resume, cover letter and portfolio reviews don't depend on each other, so they run **at the same time**. Then **one final call combines** the three assessments into a recommendation.",
@@ -3811,7 +3813,7 @@ async def review_contract(text: str):
                 ▲                                       │
                 └────── add clue to working context ◄───┘
                                                         └─► Root cause found`,
-  imgs: [{ src: "./images/patterns/08-autonomous-agent-decisions.jpg", alt: "Autonomous agent chooses action, tools, and when to stop" }, { src: "./images/patterns/09-autonomous-agent-non-deterministic-runs.jpg", alt: "Different runs take different paths to a similar outcome" }, { src: "./images/patterns/10-agent-loop-basics.jpg", alt: "The agent loop: takes an action, sees the result, decides what is next" }, { src: "./images/patterns/11-agent-loop-working-context.jpg", alt: "Working context accumulates Result 1, Result 2, Latest result" }, { src: "./images/patterns/12-agent-loop-stopping-criteria.jpg", alt: "Agent loop exits on Task complete or Stopping criteria" }, { src: "./images/patterns/13-agent-loop-context-filling.jpg", alt: "Working context filling up across steps 1 to 5" }, { src: "./images/patterns/14-agent-loop-context-summarization.jpg", alt: "Older results summarized into working context to save space" }, { src: "./images/patterns/15-agent-framework-loop.jpg", alt: "You define model/instructions/tools; LangGraph or Agents SDK runs the loop" }, { src: "./images/patterns/16-you-decide-vs-model-chooses.jpg", alt: "You decide permissions and stopping criteria; the model chooses its next action" }]
+  imgs: [{ src: "./images/patterns/08-autonomous-agent-decisions.jpg", alt: "Autonomous agent chooses action, tools, and when to stop" }, { src: "./images/patterns/09-autonomous-agent-non-deterministic-runs.jpg", alt: "Different runs take different paths to a similar outcome" , cap: "“The actual sequence of actions may differ from one run to another, even when the goal looks very similar.”" }, { src: "./images/patterns/10-agent-loop-basics.jpg", alt: "The agent loop: takes an action, sees the result, decides what is next" }, { src: "./images/patterns/11-agent-loop-working-context.jpg", alt: "Working context accumulates Result 1, Result 2, Latest result" }, { src: "./images/patterns/12-agent-loop-stopping-criteria.jpg", alt: "Agent loop exits on Task complete or Stopping criteria" }, { src: "./images/patterns/13-agent-loop-context-filling.jpg", alt: "Working context filling up across steps 1 to 5" }, { src: "./images/patterns/14-agent-loop-context-summarization.jpg", alt: "Older results summarized into working context to save space" , cap: "“For longer tasks, the system summarizes older context instead of carrying over everything forever.”" }, { src: "./images/patterns/15-agent-framework-loop.jpg", alt: "You define model/instructions/tools; LangGraph or Agents SDK runs the loop" }, { src: "./images/patterns/16-you-decide-vs-model-chooses.jpg", alt: "You decide permissions and stopping criteria; the model chooses its next action" , cap: "“You still decide the permissions and stopping criteria, even though the model chooses its next action.”" }]
 },
 { s:2, q:"What is the ReAct pattern? Give an example.",
   lead:"**ReAct = Reason + Act.** The model **writes its reasoning** about what to do next, **takes an action** (a tool call or lookup), **observes the result**, and repeats. It works best when **each observation decides the next step**.",
@@ -3912,7 +3914,7 @@ def plan_and_execute(goal, max_steps=20):
   ef:String.raw`  Planning Your Whole Day / Claude Code & Codex:
   [Large Task] ─► Build To-Do List (tracks done vs remaining)
                      └─► Step 1 ✓ ─► Step 2 (update plan if needed) ─► Step 3`,
-  imgs: [{ src: "./images/patterns/24-plan-execute-checklist.jpg", alt: "Plan checklist tracking completed steps, current step, and updated plan" }]
+  imgs: [{ src: "./images/patterns/24-plan-execute-checklist.jpg", alt: "Plan checklist tracking completed steps, current step, and updated plan" , cap: "“The plan becomes part of what the agent tracks so it sees what's completed and what still needs attention.”" }]
 },
 { s:2, q:"ReAct vs plan-and-execute: when do you use each, and can they work together?",
   lead:"**ReAct** reasons step by step, which suits **short, discovery-driven tasks**. **Plan-and-execute** plans first, which suits **long tasks with dependencies**. In practice they **combine**: plan the big task, then use ReAct inside each step.",
@@ -3938,7 +3940,7 @@ def plan_and_execute(goal, max_steps=20):
   ef:String.raw`  Short Clue Hunt (ReAct)   ──► Prod incident: logs → error → deploys
   Long Multi-Step (Plan)    ──► Whole day / Claude Code to-do list
   Combined                  ──► Plan-Exec builds list; ReAct runs each step`,
-  imgs: [{ src: "./images/patterns/17-planning-fly-vs-before.jpg", alt: "Autonomous agent: planning on the fly vs planning before acting" }, { src: "./images/patterns/18-react-vs-plan-execute.jpg", alt: "ReAct vs Plan and Execute" }, { src: "./images/patterns/25-plan-execute-with-react.jpg", alt: "Plan and Execute combined with ReAct inside each step" }]
+  imgs: [{ src: "./images/patterns/17-planning-fly-vs-before.jpg", alt: "Autonomous agent: planning on the fly vs planning before acting" }, { src: "./images/patterns/18-react-vs-plan-execute.jpg", alt: "ReAct vs Plan and Execute" }, { src: "./images/patterns/25-plan-execute-with-react.jpg", alt: "Plan and Execute combined with ReAct inside each step" , cap: "“An agent can plan a larger task and use ReAct to execute each individual step.”" }]
 },
 
 /* ───────────── 4. MULTI-AGENT SYSTEMS ───────────── */
@@ -3968,7 +3970,7 @@ def plan_and_execute(goal, max_steps=20):
   IS a multi-agent system:
     Agent 1 (research codebase) ──findings──► Agent 2 (implement change)
     (Connected work → shared outcome!)`,
-  imgs: [{ src: "./images/patterns/27-multiple-agents-neq-multiagent-system.jpg", alt: "Multiple agents is not equal to a multiagent system" }, { src: "./images/patterns/28-multiple-agents-unrelated.jpg", alt: "Multiple agents working independently on unrelated tasks" }, { src: "./images/patterns/29-multiagent-shared-outcome.jpg", alt: "Multiagent system coordinated toward a shared outcome" }]
+  imgs: [{ src: "./images/patterns/27-multiple-agents-neq-multiagent-system.jpg", alt: "Multiple agents is not equal to a multiagent system" , cap: "“What matters is whether the agents work toward a shared outcome and their work is connected.”" }, { src: "./images/patterns/28-multiple-agents-unrelated.jpg", alt: "Multiple agents working independently on unrelated tasks" }, { src: "./images/patterns/29-multiagent-shared-outcome.jpg", alt: "Multiagent system coordinated toward a shared outcome" }]
 },
 { s:3, q:"When should you use a multi-agent system instead of a single agent?",
   lead:"Only when I can **prove a single agent can't do it**, either empirically through evals, or operationally because I need parallel work. Good reasons: **specialised agents, separate context, or lots of independent work.**",
@@ -3993,7 +3995,7 @@ def plan_and_execute(goal, max_steps=20):
   ef:String.raw`  Codebase Change (connected, specialized context):
   [Agent 1: Research codebase] ──focused findings──► [Agent 2: Implement fix]
   Rule: Prove single agent fails empirically OR need parallelism first.`,
-  imgs: [{ src: "./images/patterns/30-codebase-research-implement.jpg", alt: "Connected multiagent example: Research agent passes Findings to Implement agent" }, { src: "./images/patterns/31-multiagent-reasons.jpg", alt: "Reasons for multiagent: specialized agents, separate context, lots of independent work" }, { src: "./images/patterns/32-multiagent-only-if-single-fails.jpg", alt: "Only use multiagent when a single agent fails operationally or empirically" }, { src: "./images/patterns/43-single-agent-empirically-operationally.jpg", alt: "Single agent fails empirically (evals) or operationally (needs parallelization)" }]
+  imgs: [{ src: "./images/patterns/30-codebase-research-implement.jpg", alt: "Connected multiagent example: Research agent passes Findings to Implement agent" }, { src: "./images/patterns/31-multiagent-reasons.jpg", alt: "Reasons for multiagent: specialized agents, separate context, lots of independent work" }, { src: "./images/patterns/32-multiagent-only-if-single-fails.jpg", alt: "Only use multiagent when a single agent fails operationally or empirically" , cap: "“Do not reach for a multi-agent system until you prove a single agent cannot do the work.”" }, { src: "./images/patterns/43-single-agent-empirically-operationally.jpg", alt: "Single agent fails empirically (evals) or operationally (needs parallelization)" }]
 },
 { s:3, q:"How does the hierarchical (supervisor / sub-agent) pattern work, and why use it?",
   lead:"A **supervisor (orchestrator) agent** owns the task, **delegates scoped pieces to sub-agents**, and decides what to do with what they return. Each sub-agent has **its own instructions, tools and context**, and returns only a **focused finding**.",
@@ -4047,7 +4049,7 @@ supervisor.run("Fix the flaky checkout test")`,
     [Research      [Review       [Investigate
      codebase]      code]         bug]
          └────────────┴─ findings ─┴─► Main agent drives next step`,
-  imgs: [{ src: "./images/patterns/34-supervisor-subagents.jpg", alt: "Supervisor agent delegating tasks to three subagents" }, { src: "./images/patterns/35-subagent-isolation-findings.jpg", alt: "Subagent with own instructions, tools, and context returning Findings to Main agent" }, { src: "./images/patterns/36-clean-context-parallel-subagents.jpg", alt: "Main agent keeps clean context while subagents run in parallel" }]
+  imgs: [{ src: "./images/patterns/34-supervisor-subagents.jpg", alt: "Supervisor agent delegating tasks to three subagents" }, { src: "./images/patterns/35-subagent-isolation-findings.jpg", alt: "Subagent with own instructions, tools, and context returning Findings to Main agent" }, { src: "./images/patterns/36-clean-context-parallel-subagents.jpg", alt: "Main agent keeps clean context while subagents run in parallel" , cap: "“Keeps the main agent's context clean and brings back focused findings without filling it with the whole search.”" }]
 },
 { s:3, q:"How does the peer-to-peer multi-agent pattern work? When is it worth it?",
   lead:"No supervisor. **All agents are peers**, each with its own tools and context, and they **communicate directly**: exchanging findings, challenging each other, and adjusting their research as evidence comes in.",
@@ -4080,7 +4082,7 @@ supervisor.run("Fix the flaky checkout test")`,
            └─────► [Regulations] ◄────┘
                    (entry restrictions/cost)
     All 3 debate & adjust research across dozens of countries.`,
-  imgs: [{ src: "./images/patterns/37-peer-to-peer-results-feedback.jpg", alt: "Peer-to-peer agents with own tools and context exchanging results and feedback" }, { src: "./images/patterns/38-peer-market-expansion-debate.jpg", alt: "Market expansion debate: Customer demand vs Competitors vs Local regulations" }, { src: "./images/patterns/39-peer-other-markets.jpg", alt: "Demand research, Competition, and Regulations agents exploring other markets" }, { src: "./images/patterns/40-peer-findings-investigate-next.jpg", alt: "Peer findings shared directly to decide what to investigate next" }, { src: "./images/patterns/41-peer-debate-diverse-perspective.jpg", alt: "Debate and diverse perspective across peer agents" }, { src: "./images/patterns/42-peer-complexity-cost.jpg", alt: "Peer-to-peer multiagent trade-off: very high complexity and cost" }]
+  imgs: [{ src: "./images/patterns/37-peer-to-peer-results-feedback.jpg", alt: "Peer-to-peer agents with own tools and context exchanging results and feedback" }, { src: "./images/patterns/38-peer-market-expansion-debate.jpg", alt: "Market expansion debate: Customer demand vs Competitors vs Local regulations" }, { src: "./images/patterns/39-peer-other-markets.jpg", alt: "Demand research, Competition, and Regulations agents exploring other markets" }, { src: "./images/patterns/40-peer-findings-investigate-next.jpg", alt: "Peer findings shared directly to decide what to investigate next" }, { src: "./images/patterns/41-peer-debate-diverse-perspective.jpg", alt: "Debate and diverse perspective across peer agents" }, { src: "./images/patterns/42-peer-complexity-cost.jpg", alt: "Peer-to-peer multiagent trade-off: very high complexity and cost" , cap: "“Adds incredible complexity and cost because of all the back and forth — reach for this only when debate is required.”" }]
 },
 { s:3, q:"Hierarchical vs peer-to-peer: which do production systems actually use, and why?",
   lead:"**Hierarchical** has one driver delegating scoped work, so it's **easy to trace and control**. **Peer-to-peer** lets agents debate freely, but it's **costly and hard to trace**. Production systems, even advanced coding agents, use **scoped sub-agents**, not peer-to-peer.",
@@ -4102,7 +4104,7 @@ supervisor.run("Fix the flaky checkout test")`,
   in production  common              rare`,
   ef:String.raw`  Claude Code / Codex (PROD)   ──► Hierarchical sub-agents (easy to trace)
   Market Expansion Research    ──► Peer-to-peer debate (rare, high cost)`,
-  imgs: [{ src: "./images/patterns/45-claude-codex-hierarchical-delegation.jpg", alt: "Claude Code and Codex use hierarchical delegation with scoped subagents for easier tracing" }]
+  imgs: [{ src: "./images/patterns/45-claude-codex-hierarchical-delegation.jpg", alt: "Claude Code and Codex use hierarchical delegation with scoped subagents for easier tracing" , cap: "“Even Claude Code and Codex use scoped sub-agents — hierarchical delegation is much easier to understand and trace.”" }]
 },
 { s:3, q:"What are the main risks of multi-agent systems, and how do you mitigate them?",
   lead:"Context gets **scattered**, coordination gets **hard**, **errors ripple** between agents, details **disappear in summaries**, and nobody has unlimited context to just broadcast everything.",
@@ -4160,7 +4162,7 @@ supervisor.run("Fix the flaky checkout test")`,
   ef:String.raw`  Map steps ahead?   ──► Sales proposal / Support route / Contract review
   Clue drives next?  ──► Production incident (ReAct) / Whole day (Plan-Exec)
   Single agent fails?──► Codebase sub-agents (Hier) / Market debate (Peer)`,
-  imgs: [{ src: "./images/patterns/46-decision-build-workflow.jpg", alt: "Build a workflow whenever you can map out the decisions well in advance" }, { src: "./images/patterns/47-decision-build-autonomous-clue.jpg", alt: "Build autonomous systems when the result of one action determines the next" }, { src: "./images/patterns/48-decision-build-autonomous-freedom.jpg", alt: "Build autonomous systems: give agent autonomy to make decisions on its own" }, { src: "./images/patterns/49-decision-build-multiagent.jpg", alt: "Build a multiagent system only when a single agent operationally or empirically fails" }, { src: "./images/patterns/50-agency-control-tradeoff-summary.jpg", alt: "The agency control tradeoff: humans in the loop and deterministic controls vs autonomy" }]
+  imgs: [{ src: "./images/patterns/46-decision-build-workflow.jpg", alt: "Build a workflow whenever you can map out the decisions well in advance" }, { src: "./images/patterns/47-decision-build-autonomous-clue.jpg", alt: "Build autonomous systems when the result of one action determines the next" }, { src: "./images/patterns/48-decision-build-autonomous-freedom.jpg", alt: "Build autonomous systems: give agent autonomy to make decisions on its own" }, { src: "./images/patterns/49-decision-build-multiagent.jpg", alt: "Build a multiagent system only when a single agent operationally or empirically fails" , cap: "“Build a multi-agent system only when a single agent operationally or empirically fails.”" }, { src: "./images/patterns/50-agency-control-tradeoff-summary.jpg", alt: "The agency control tradeoff: humans in the loop and deterministic controls vs autonomy" , cap: "“Just because you can give an agent complete autonomy doesn't mean that you should.”" }]
 },
 { s:4, q:"Summarise the 8 AI agent design patterns and when to use each.",
   lead:"Eight patterns in three groups, ordered from **most control to most agency**: four workflows, two autonomous-agent patterns, two multi-agent patterns.",
@@ -10896,7 +10898,7 @@ const G3 = [
                ├─ Shipping  ─► shipping process / chain
                ├─ Returns   ─► returns process / chain
                └─ Uncertain ─► human escalation`,
-  imgs: [{ src: "./images/patterns/01-prompt-chaining-sales-proposal.jpg", alt: "Prompt chaining: discovery notes to proposal" }, { src: "./images/patterns/02-routing-categorize-branch.jpg", alt: "Routing: AI categorize and code select branch" }]
+  imgs: [{ src: "./images/patterns/01-prompt-chaining-sales-proposal.jpg", alt: "Prompt chaining: discovery notes to proposal" , cap: "“If the proposal goes wrong, you can inspect whether the problem started in extraction, matching, or drafting.”" }, { src: "./images/patterns/02-routing-categorize-branch.jpg", alt: "Routing: AI categorize and code select branch" , cap: "“The model only decides the category and the code controls which path runs — plus a fallback for uncertain requests.”" }]
 },
 { s:1, q:"Parallelization and the evaluator–optimizer loop",
   lead:"**Parallelization** = **split the work**: run independent LLM calls at once, then merge (financial, legal and compliance checks on a contract). **Evaluator–optimizer** = **writer + editor**: generate → evaluate → revise until it passes, with a **retry cap**.",
@@ -10925,7 +10927,7 @@ const G3 = [
      [Draft report] ──► [Check unsupported claims]
                              ├─► pass        ─► Final report
                              └─► same issue  ─► Stop → Human`,
-  imgs: [{ src: "./images/patterns/03-parallelization-contract-review.jpg", alt: "Parallelization: contract financial, legal, compliance review" }, { src: "./images/patterns/04-evaluator-optimizer-research-report.jpg", alt: "Evaluator-optimizer: research report retry cap and human escalation" }]
+  imgs: [{ src: "./images/patterns/03-parallelization-contract-review.jpg", alt: "Parallelization: contract financial, legal, compliance review" , cap: "“Since these checks are independent, they don't need to wait on each other — only the final review needs all three.”" }, { src: "./images/patterns/04-evaluator-optimizer-research-report.jpg", alt: "Evaluator-optimizer: research report retry cap and human escalation" , cap: "“If the evaluator keeps finding the same problem, stop and involve a human rather than assuming another retry fixes it.”" }]
 },
 { s:1, q:"Mix the blocks (job-screening example)",
   lead:"The patterns combine like Lego. **Job screening**: the resume, cover letter and portfolio reviews run in **parallel**, **one call combines** them, an **evaluator** checks for bias, and a **human makes the final call**.",
@@ -10989,7 +10991,7 @@ const G3 = [
                 ▲                                       │
                 └────── add clue to working context ◄───┘
                                                         └─► Root cause found`,
-  imgs: [{ src: "./images/patterns/08-autonomous-agent-decisions.jpg", alt: "Autonomous agent chooses action, tools, and when to stop" }, { src: "./images/patterns/09-autonomous-agent-non-deterministic-runs.jpg", alt: "Different runs take different paths to a similar outcome" }, { src: "./images/patterns/10-agent-loop-basics.jpg", alt: "The agent loop: takes an action, sees the result, decides what is next" }, { src: "./images/patterns/11-agent-loop-working-context.jpg", alt: "Working context accumulates Result 1, Result 2, Latest result" }, { src: "./images/patterns/12-agent-loop-stopping-criteria.jpg", alt: "Agent loop exits on Task complete or Stopping criteria" }, { src: "./images/patterns/13-agent-loop-context-filling.jpg", alt: "Working context filling up across steps 1 to 5" }, { src: "./images/patterns/14-agent-loop-context-summarization.jpg", alt: "Older results summarized into working context to save space" }, { src: "./images/patterns/15-agent-framework-loop.jpg", alt: "You define model/instructions/tools; LangGraph or Agents SDK runs the loop" }, { src: "./images/patterns/16-you-decide-vs-model-chooses.jpg", alt: "You decide permissions and stopping criteria; the model chooses its next action" }]
+  imgs: [{ src: "./images/patterns/08-autonomous-agent-decisions.jpg", alt: "Autonomous agent chooses action, tools, and when to stop" }, { src: "./images/patterns/09-autonomous-agent-non-deterministic-runs.jpg", alt: "Different runs take different paths to a similar outcome" , cap: "“The actual sequence of actions may differ from one run to another, even when the goal looks very similar.”" }, { src: "./images/patterns/10-agent-loop-basics.jpg", alt: "The agent loop: takes an action, sees the result, decides what is next" }, { src: "./images/patterns/11-agent-loop-working-context.jpg", alt: "Working context accumulates Result 1, Result 2, Latest result" }, { src: "./images/patterns/12-agent-loop-stopping-criteria.jpg", alt: "Agent loop exits on Task complete or Stopping criteria" }, { src: "./images/patterns/13-agent-loop-context-filling.jpg", alt: "Working context filling up across steps 1 to 5" }, { src: "./images/patterns/14-agent-loop-context-summarization.jpg", alt: "Older results summarized into working context to save space" , cap: "“For longer tasks, the system summarizes older context instead of carrying over everything forever.”" }, { src: "./images/patterns/15-agent-framework-loop.jpg", alt: "You define model/instructions/tools; LangGraph or Agents SDK runs the loop" }, { src: "./images/patterns/16-you-decide-vs-model-chooses.jpg", alt: "You decide permissions and stopping criteria; the model chooses its next action" , cap: "“You still decide the permissions and stopping criteria, even though the model chooses its next action.”" }]
 },
 { s:2, q:"ReAct vs plan-and-execute",
   lead:"**ReAct** = a **detective following clues**: think → act → observe → repeat (debugging an incident). **Plan-and-execute** = a **to-do list**: plan the steps first, execute, update the plan (long tasks). **Combine them**: plan the big task, then ReAct each step.",
@@ -11030,7 +11032,7 @@ const G3 = [
   IS a multi-agent system:
     Agent 1 (research codebase) ──findings──► Agent 2 (implement change)
     (Connected work → shared outcome!)`,
-  imgs: [{ src: "./images/patterns/27-multiple-agents-neq-multiagent-system.jpg", alt: "Multiple agents is not equal to a multiagent system" }, { src: "./images/patterns/28-multiple-agents-unrelated.jpg", alt: "Multiple agents working independently on unrelated tasks" }, { src: "./images/patterns/29-multiagent-shared-outcome.jpg", alt: "Multiagent system coordinated toward a shared outcome" }]
+  imgs: [{ src: "./images/patterns/27-multiple-agents-neq-multiagent-system.jpg", alt: "Multiple agents is not equal to a multiagent system" , cap: "“What matters is whether the agents work toward a shared outcome and their work is connected.”" }, { src: "./images/patterns/28-multiple-agents-unrelated.jpg", alt: "Multiple agents working independently on unrelated tasks" }, { src: "./images/patterns/29-multiagent-shared-outcome.jpg", alt: "Multiagent system coordinated toward a shared outcome" }]
 },
 { s:3, q:"Hierarchical vs peer-to-peer",
   lead:"**Hierarchical** = **a manager with reports**: a supervisor delegates scoped tasks to sub-agents, each with its own tools and context, and they return short findings. **Peer-to-peer** = **a debate panel**: no boss, agents talk directly. It's rich, but **costly and hard to trace**.",
@@ -11049,8 +11051,8 @@ const G3 = [
   (short findings)       (no boss, costly)`,
   ef:String.raw`  Claude Code / Codex (PROD)   ──► Hierarchical sub-agents (easy to trace)
   Market Expansion Research    ──► Peer-to-peer debate (rare, high cost)`,
-  imgs: [{ src: "./images/patterns/45-claude-codex-hierarchical-delegation.jpg", alt: "Claude Code and Codex use hierarchical delegation with scoped subagents for easier tracing" }],
-  imgs: [{ src: "./images/patterns/33-multiagent-spectrum-highlighted.jpg", alt: "Control vs Agency spectrum highlighting Multiagent systems" }, { src: "./images/patterns/34-supervisor-subagents.jpg", alt: "Supervisor agent delegating tasks to three subagents" }, { src: "./images/patterns/35-subagent-isolation-findings.jpg", alt: "Subagent with own instructions, tools, and context returning Findings to Main agent" }, { src: "./images/patterns/36-clean-context-parallel-subagents.jpg", alt: "Main agent keeps clean context while subagents run in parallel" }, { src: "./images/patterns/37-peer-to-peer-results-feedback.jpg", alt: "Peer-to-peer agents with own tools and context exchanging results and feedback" }, { src: "./images/patterns/38-peer-market-expansion-debate.jpg", alt: "Market expansion debate: Customer demand vs Competitors vs Local regulations" }, { src: "./images/patterns/39-peer-other-markets.jpg", alt: "Demand research, Competition, and Regulations agents exploring other markets" }, { src: "./images/patterns/40-peer-findings-investigate-next.jpg", alt: "Peer findings shared directly to decide what to investigate next" }, { src: "./images/patterns/41-peer-debate-diverse-perspective.jpg", alt: "Debate and diverse perspective across peer agents" }, { src: "./images/patterns/42-peer-complexity-cost.jpg", alt: "Peer-to-peer multiagent trade-off: very high complexity and cost" }]
+  imgs: [{ src: "./images/patterns/45-claude-codex-hierarchical-delegation.jpg", alt: "Claude Code and Codex use hierarchical delegation with scoped subagents for easier tracing" , cap: "“Even Claude Code and Codex use scoped sub-agents — hierarchical delegation is much easier to understand and trace.”" }],
+  imgs: [{ src: "./images/patterns/33-multiagent-spectrum-highlighted.jpg", alt: "Control vs Agency spectrum highlighting Multiagent systems" }, { src: "./images/patterns/34-supervisor-subagents.jpg", alt: "Supervisor agent delegating tasks to three subagents" }, { src: "./images/patterns/35-subagent-isolation-findings.jpg", alt: "Subagent with own instructions, tools, and context returning Findings to Main agent" }, { src: "./images/patterns/36-clean-context-parallel-subagents.jpg", alt: "Main agent keeps clean context while subagents run in parallel" , cap: "“Keeps the main agent's context clean and brings back focused findings without filling it with the whole search.”" }, { src: "./images/patterns/37-peer-to-peer-results-feedback.jpg", alt: "Peer-to-peer agents with own tools and context exchanging results and feedback" }, { src: "./images/patterns/38-peer-market-expansion-debate.jpg", alt: "Market expansion debate: Customer demand vs Competitors vs Local regulations" }, { src: "./images/patterns/39-peer-other-markets.jpg", alt: "Demand research, Competition, and Regulations agents exploring other markets" }, { src: "./images/patterns/40-peer-findings-investigate-next.jpg", alt: "Peer findings shared directly to decide what to investigate next" }, { src: "./images/patterns/41-peer-debate-diverse-perspective.jpg", alt: "Debate and diverse perspective across peer agents" }, { src: "./images/patterns/42-peer-complexity-cost.jpg", alt: "Peer-to-peer multiagent trade-off: very high complexity and cost" , cap: "“Adds incredible complexity and cost because of all the back and forth — reach for this only when debate is required.”" }]
 },
 { s:4, q:"Choosing: the one-minute decision",
   lead:"**Can you map the steps?** → workflow. **Does the next step depend on what's found?** → autonomous agent (short → ReAct, long → plan-and-execute). **Does a single agent provably fail?** → multi-agent, hierarchical first. Then add **human approval** where the stakes are high.",
@@ -11070,7 +11072,7 @@ const G3 = [
   ef:String.raw`  Map steps ahead?   ──► Sales proposal / Support route / Contract review
   Clue drives next?  ──► Production incident (ReAct) / Whole day (Plan-Exec)
   Single agent fails?──► Codebase sub-agents (Hier) / Market debate (Peer)`,
-  imgs: [{ src: "./images/patterns/46-decision-build-workflow.jpg", alt: "Build a workflow whenever you can map out the decisions well in advance" }, { src: "./images/patterns/47-decision-build-autonomous-clue.jpg", alt: "Build autonomous systems when the result of one action determines the next" }, { src: "./images/patterns/48-decision-build-autonomous-freedom.jpg", alt: "Build autonomous systems: give agent autonomy to make decisions on its own" }, { src: "./images/patterns/49-decision-build-multiagent.jpg", alt: "Build a multiagent system only when a single agent operationally or empirically fails" }, { src: "./images/patterns/50-agency-control-tradeoff-summary.jpg", alt: "The agency control tradeoff: humans in the loop and deterministic controls vs autonomy" }]
+  imgs: [{ src: "./images/patterns/46-decision-build-workflow.jpg", alt: "Build a workflow whenever you can map out the decisions well in advance" }, { src: "./images/patterns/47-decision-build-autonomous-clue.jpg", alt: "Build autonomous systems when the result of one action determines the next" }, { src: "./images/patterns/48-decision-build-autonomous-freedom.jpg", alt: "Build autonomous systems: give agent autonomy to make decisions on its own" }, { src: "./images/patterns/49-decision-build-multiagent.jpg", alt: "Build a multiagent system only when a single agent operationally or empirically fails" , cap: "“Build a multi-agent system only when a single agent operationally or empirically fails.”" }, { src: "./images/patterns/50-agency-control-tradeoff-summary.jpg", alt: "The agency control tradeoff: humans in the loop and deterministic controls vs autonomy" , cap: "“Just because you can give an agent complete autonomy doesn't mean that you should.”" }]
 }
 ];
 
@@ -12360,7 +12362,7 @@ function show() {
   $("exFlow").textContent = d.ef || "";
   const hasImgs = d.imgs && d.imgs.length > 0;
   $("imgWrap").style.display = hasImgs ? "" : "none";
-  $("imgs").innerHTML = hasImgs ? d.imgs.map(im => '<img src="' + im.src + '" alt="' + esc(im.alt) + '" loading="lazy">').join("") : "";
+  $("imgs").innerHTML = hasImgs ? d.imgs.map(im => '<figure><img src="' + im.src + '" alt="' + esc(im.alt) + '" loading="lazy">' + (im.cap ? '<figcaption>' + esc(im.cap) + '</figcaption>' : '') + '</figure>').join("") : "";
   $("main").classList.toggle("solo", !(d.f || d.ef || hasImgs));
   $("prev").disabled = i === 0;
   $("next").disabled = i === D.length - 1;

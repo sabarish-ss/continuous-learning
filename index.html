@@ -3718,10 +3718,16 @@ async def review_contract(text: str):
                 ▼
              output`,
   ef:String.raw`  Support + Contract + Report Combined:
-  [Request] ─► Route (Billing/Shipping/Returns)
-                 └─► Parallel (Financial | Legal | Compliance)
-                       └─► Evaluator (check unsupported claims)
-                             └─► Human escalation if uncertain / failed`
+  [Request] ─► Route (Billing / Shipping / Returns)
+                    │
+                    ├──► Analyze financial terms  ──┐
+                    ├──► Identify legal obligs.   ──┼─► [Merge Review]
+                    └──► Flag compliance issues   ──┘         │
+                                                              ▼
+                         ┌───────────────────────────┐        │
+                         ▼                           │ fail   │
+                         [Draft] ──► [Check claims] ◄┘        │
+                                         └─► uncertain/fail ─► Human`
 },
 
 /* ───────────── 3. AUTONOMOUS AGENTS ───────────── */
@@ -4138,7 +4144,10 @@ supervisor.run("Fix the flaky checkout test")`,
   8  Peer-to-peer          debate, diverse perspectives`,
   ef:String.raw`  1 Chain        ─► Sales proposal (notes → match → draft)
   2 Route        ─► Support ticket (billing / shipping / returns / human)
-  3 Parallel     ─► Contract review (finance | legal | compliance)
+  3 Parallel     ─► Contract review (all 3 run AT ONCE):
+                    ┌─► Financial terms   ─┐
+                    ├─► Legal obligations ─┼─► Final review
+                    └─► Compliance issues ─┘
   4 Eval-Opt     ─► Research report (draft → check unsupported claims)
   5 ReAct        ─► Prod incident (logs → error → recent deploys)
   6 Plan-Execute ─► Whole day to-do list / Claude Code large task
@@ -10874,8 +10883,10 @@ const G3 = [
   └─ check C ─┘           └─ revise ─┘
                        pass → output
                        cap hit → human`,
-  ef:String.raw`  1) Contract Review (PARALLEL):
-     Contract ─► [Financial | Legal | Compliance] ─► Final review
+  ef:String.raw`  1) Contract Review (PARALLEL — all 3 run at the same time):
+                    ┌─► Analyze financial terms  ─┐
+     [Contract] ────┼─► Identify legal obligs.   ─┼─► [Final Review]
+                    └─► Flag compliance issues   ─┘
 
   2) Research Report (EVALUATOR-OPTIMIZER):
      ┌──────────────────────────────┐

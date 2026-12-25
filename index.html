@@ -3909,7 +3909,8 @@ def plan_and_execute(goal, max_steps=20):
   └─────────┘ yes`,
   ef:String.raw`  Planning Your Whole Day / Claude Code & Codex:
   [Large Task] ─► Build To-Do List (tracks done vs remaining)
-                     └─► Step 1 ✓ ─► Step 2 (update plan if needed) ─► Step 3`
+                     └─► Step 1 ✓ ─► Step 2 (update plan if needed) ─► Step 3`,
+  imgs: [{ src: "./images/patterns/24-plan-execute-checklist.jpg", alt: "Plan checklist tracking completed steps, current step, and updated plan" }]
 },
 { s:2, q:"ReAct vs plan-and-execute: when do you use each, and can they work together?",
   lead:"**ReAct** reasons step by step, which suits **short, discovery-driven tasks**. **Plan-and-execute** plans first, which suits **long tasks with dependencies**. In practice they **combine**: plan the big task, then use ReAct inside each step.",
@@ -3935,7 +3936,7 @@ def plan_and_execute(goal, max_steps=20):
   ef:String.raw`  Short Clue Hunt (ReAct)   ──► Prod incident: logs → error → deploys
   Long Multi-Step (Plan)    ──► Whole day / Claude Code to-do list
   Combined                  ──► Plan-Exec builds list; ReAct runs each step`,
-  imgs: [{ src: "./images/patterns/17-planning-fly-vs-before.jpg", alt: "Autonomous agent: planning on the fly vs planning before acting" }, { src: "./images/patterns/18-react-vs-plan-execute.jpg", alt: "ReAct vs Plan and Execute" }]
+  imgs: [{ src: "./images/patterns/17-planning-fly-vs-before.jpg", alt: "Autonomous agent: planning on the fly vs planning before acting" }, { src: "./images/patterns/18-react-vs-plan-execute.jpg", alt: "ReAct vs Plan and Execute" }, { src: "./images/patterns/25-plan-execute-with-react.jpg", alt: "Plan and Execute combined with ReAct inside each step" }]
 },
 
 /* ───────────── 4. MULTI-AGENT SYSTEMS ───────────── */

@@ -210,7 +210,7 @@ const DECKS = [
   { id: "cheaper-model", name: "Don't Switch to a Cheaper Model", S: S16, D: D16, G: G16 },
   { id: "mcp20min",   name: "What is MCP (20 Min)",       S: S17, D: D17, G: G17 },
   { id: "concepts21", name: "21 AI Concepts · 🧠",        S: S18, D: D18, G: G18 },
-  { id: "deepdive",   name: "Deep Dive · 📁 Quick Reference", url: "./deep-dives/rag-quick-ref.html", S: ["RAG Quick Reference"], D: [] }
+  { id: "deepdive",   name: "Preparation Notes 1 · 📁", url: "./deep-dives/rag-quick-ref.html", S: ["Preparation Notes 1"], D: [] }
 ];
 const posKey = (dk, m) => "ai60:pos:" + dk.id + (m === "learn" ? ":learn" : "");
 if (localStorage.getItem("ai60") !== null && localStorage.getItem(posKey(DECKS[0])) === null) {

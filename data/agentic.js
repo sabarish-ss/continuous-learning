@@ -244,9 +244,10 @@ tool_config = {
             }
         }
     ],
-    "toolChoice": {"auto": {}}                  # default: model decides
-    # "toolChoice": {"any": {}}                 # force >= 1 tool call
-    # "toolChoice": {"tool": {"name": "order_lookup"}}  # force specific tool
+    "toolChoice": {"auto": {}}                  # Default — model picks tool or plain text. e.g. "Hi" -> text; "Order #42?" -> order_lookup
+    # "toolChoice": {"any": {}}                 # Must call >=1 tool (any tool). e.g. router/data-fetcher that must never guess
+    # "toolChoice": {"tool": {"name": "order_lookup"}}  # Force ONE exact tool. e.g. guaranteed DB lookup or strict JSON extraction
+    # (To forbid all tools: simply omit toolConfig completely.)
 }`,
   f:String.raw`        User query
             │

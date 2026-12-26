@@ -1,319 +1,324 @@
+/* ═════════════════════ DECK 14: MCP 2026 ═════════════════════ */
 const S14 = [
-  "1 · Foundations & Why MCP",
-  "2 · Architecture & Original Lifecycle",
-  "3 · MCP vs APIs vs Skills vs Plugins",
-  "4 · 2026 Updates (Stateless, MRTR, Tasks)",
-  "5 · Security, Extensions & Production"
+  "1 · Foundations (What & Why)",
+  "2 · Architecture & Old Lifecycle",
+  "3 · API vs MCP vs Skill vs Plugin",
+  "4 · What Changed in 2026 (Stateless, MRTR, Tasks)",
+  "5 · Security, Apps & Production"
 ];
 
 const G14 = [
-{ s:0, q:"What is MCP and why is it growing in 2026?",
-  lead:"**Model Context Protocol (MCP)** is an **open standard** that gives AI apps a consistent way to connect with external tools and data — introduced by Anthropic in late 2024 and adopted by OpenAI and Google in mid 2025.",
+{ s:0, q:"What is MCP in plain English?",
+  lead:"Think of **MCP (Model Context Protocol)** like a **USB-C port for AI**. Before USB-C, every phone needed a different charger. Before MCP, every AI app needed custom glue code to talk to Gmail, GitHub, Slack, or your database.",
   p:[
-    "ChatGPT user MCP calls multiplied **98x** from Jan to Aug 2026.",
-    "Companies report **500%+ growth** in MCP server usage in just a few months.",
-    "Agents don't just chat — they act in **email, calendar, CRM, databases, GitHub**.",
-    "2026 updates turned MCP from an early connector into a **production-ready standard**."
+    "**One standard plug:** An AI app speaks MCP once, and it can talk to *any* MCP server.",
+    "**Who built it:** Anthropic launched it in late 2024. OpenAI and Google joined in mid 2025.",
+    "**Why 2026 exploded:** ChatGPT MCP calls jumped **98x** (Jan–Aug 2026), and companies saw **500%+** usage growth.",
+    "**Simple rule:** If you just want to *chat*, you don't need MCP. If you want AI to *do real work* in your apps, you need MCP."
   ],
-  m:"Open standard · Connect AI apps to external tools & data · Write once, use anywhere.",
-  f:String.raw`  2024 (late)    2025 (early-mid)         2026
-  ───────────    ────────────────         ────
-  Anthropic      Agentic AI wave +        98x ChatGPT calls
-  launches MCP   OpenAI & Google adopt    500%+ company usage
-                                          Production-ready spec`,
+  m:"MCP = one universal plug so AI apps can safely use external tools and data.",
+  f:String.raw`  BEFORE MCP (messy custom glue)       WITH MCP (one standard plug)
+  ──────────────────────────────       ────────────────────────────
+  App A ── custom code ──► Gmail       App A ─┐
+  App B ── custom code ──► Gmail              ├──► MCP ──► Gmail
+  App C ── custom code ──► GitHub      App B ─┤        ──► GitHub
+  (every team rebuilds the bridge)     App C ─┘        ──► Slack`,
   imgs: [
-    { src: "./images/mcp/01-mcp-2026-agenda.jpg", alt: "MCP 2026 video agenda", cap: "From foundations to the current state of MCP in 2026." },
-    { src: "./images/mcp/02-mcp-open-standard.jpg", alt: "Model Context Protocol open standard", cap: "An open standard that gives AI applications a consistent way to connect with external tools and data." }
+    { src: "./images/mcp/01-mcp-2026-agenda.jpg", alt: "MCP 2026 video agenda", cap: "The 4 parts: what MCP is, how it works under the hood, vs APIs/Skills/Plugins, and 2026 updates." },
+    { src: "./images/mcp/02-mcp-open-standard.jpg", alt: "Model Context Protocol open standard", cap: "MCP is an open standard — anyone can build a client or server." }
   ]
 },
-{ s:0, q:"Why do AI agents need MCP alongside APIs?",
-  lead:"APIs were built for **human developers** writing deterministic code. Agents need **context** — what tools exist, what each does, what arguments to pass — plus a standard way to discover, call, and authorize them.",
+{ s:0, q:"Why do we need MCP if APIs already exist?",
+  lead:"**APIs** were built for **human coders** who read docs and write exact `if/else` code. **AI models** don't read docs the same way — they need a clear menu of *what actions exist*, *what inputs to fill in*, and *how to authenticate*.",
   p:[
-    "With Gmail API, a developer reads docs and hardcodes exact requests.",
-    "Without MCP, every team builds its own custom **middle layer** between the LLM and APIs.",
-    "MCP standardizes **discovery, invocation, result format, and auth** across apps.",
-    "MCP **does not replace APIs** — it sits right on top of them."
+    "**API = kitchen:** Gmail already has an API that actually sends the email.",
+    "**MCP = printed menu:** Tells the AI *'Here is `send_email`. It needs `to`, `subject`, and `body`.'*",
+    "**No more reinventing auth:** MCP also gives a standard way to pass OAuth tokens and permissions.",
+    "**Important:** MCP **does NOT replace APIs**. It sits right on top of them."
   ],
-  m:"APIs = how software calls software. MCP = how AI discovers & calls those APIs safely.",
-  f:String.raw`  AI Agent ──► MCP Layer (standard tools, schemas, auth) ──► Gmail API
-  (natural      (discover · invoke · structured results)      (executes)
-   language)`,
+  m:"API = does the actual work. MCP = explains the work to the AI in a standard way.",
+  f:String.raw`  You: "Email everyone coming tomorrow"
+            │
+            ▼
+       [ AI Agent ]
+            │  reads standard menu (tool names + input fields)
+            ▼
+       [ MCP Layer ]  ◄── handles auth, discovery & schemas
+            │  translates into real HTTP call
+            ▼
+       [ Gmail API ]  ◄── actually sends the email`,
   imgs: [
-    { src: "./images/mcp/04-security-auth-bridge.jpg", alt: "Security and authorization bridge in MCP", cap: "Every integration doesn't have to reinvent OAuth, API keys, and permissions." }
+    { src: "./images/mcp/04-security-auth-bridge.jpg", alt: "Security and authorization bridge in MCP", cap: "MCP standardizes how credentials and permissions connect to the agent." }
   ]
 },
-{ s:1, q:"MCP Architecture: Host, Client, and Server",
-  lead:"MCP uses a **3-part client-server architecture**: the **Host** (app you use), the **MCP Client** (connector inside the host), and the **MCP Server** (adapter exposing external app capabilities).",
+{ s:1, q:"Host, MCP Client, and MCP Server (3 moving parts)",
+  lead:"Don't overthink these 3 words. Imagine **you at a restaurant**: the **Host** is the app you sit in, the **MCP Client** is the waiter inside the app carrying your order, and the **MCP Server** is the kitchen counter talking to Gmail.",
   p:[
-    "**Host:** Codex, Claude Code, Cursor, ChatGPT app — manages model, context, permissions.",
-    "**MCP Client:** sits inside the host; handles MCP connections, sends requests, gets responses.",
-    "**MCP Server:** exposes tools & schemas, translates MCP requests into real API calls.",
-    "Responses travel back in **two hops**: Server → Client → Host."
+    "**Host (the app):** ChatGPT, Claude Code, Codex, Cursor. It owns the LLM, chat history, and permissions.",
+    "**MCP Client (the connector):** A tiny module *inside* the host. It sends MCP requests and reads replies.",
+    "**MCP Server (the translator):** Wraps an external tool (like Gmail or GitHub) and exposes its tools using MCP rules.",
+    "**Two-hop reply:** Gmail API → MCP Server → MCP Client → Host shows you the answer."
   ],
-  m:"Host (app) owns Client (wire) → talks to Server (API translator).",
-  f:String.raw`  ┌──────────── Host (e.g. Codex) ────────────┐
-  │  [ AI Model ] ◄──► [ MCP Client ]         │
-  └──────────────────────────┬────────────────┘
-                             │ standardized MCP
-                             ▼
-                  [ Gmail MCP Server ]
-                             │ Gmail API
-                             ▼
-                       [ Gmail API ]`,
+  m:"Host (app) holds Client (waiter) → talks to Server (API translator).",
+  f:String.raw`  ┌────────────── HOST (e.g. Codex / Cursor) ──────────────┐
+  │   [ AI Model ]  ◄──────►  [ MCP Client ]               │
+  │   (decides what to do)    (sends & receives MCP)       │
+  └────────────────────────────────┬───────────────────────┘
+                                   │  standard MCP call
+                                   ▼
+                        [ Gmail MCP Server ]
+                        (translates MCP → API)
+                                   │  normal HTTPS API call
+                                   ▼
+                            [ Gmail API ]`,
   imgs: [
-    { src: "./images/mcp/05-mcp-architecture-map.jpg", alt: "MCP architecture overview map", cap: "1. Architecture  ·  2. Email example  ·  3. Lifecycle." },
+    { src: "./images/mcp/05-mcp-architecture-map.jpg", alt: "MCP architecture overview map", cap: "Overview of Architecture, Email example, and Lifecycle." }
   ]
 },
-{ s:1, q:"The Original MCP Lifecycle (2025)",
-  lead:"The original lifecycle had **4 steps**: **Initialization**, **Discovery**, **Request & Response**, and a **Session ID** to track ongoing conversations.",
+{ s:1, q:"The OLD MCP Lifecycle (2025) — and why it hurt at scale",
+  lead:"In 2025, every time a client talked to a server, it had to do a **4-step dance** and keep a **Session ID** alive in server memory — like forcing a customer to always talk to the *exact same* cashier.",
   p:[
-    "**Initialization:** client & server agree on MCP version and capabilities.",
-    "**Discovery:** client asks what tools/resources exist and their argument schemas.",
-    "**Request & Response:** model picks tool, client sends structured request, server returns result.",
-    "**Session:** server issued a session ID so follow-up calls stayed linked."
+    "**1. Initialize:** Client and server shake hands and agree on the MCP version.",
+    "**2. Discover:** Client asks *'What tools do you have?'* Server sends back the list.",
+    "**3. Call:** Model picks a tool, client sends the request, server runs it.",
+    "**4. Session ID (`Mcp-Session-Id`):** Server remembered your chat in its own RAM.",
+    "**The bug at scale:** If request #1 hit **Server 1** and request #2 hit **Server 7**, Server 7 had *no idea who you were*!"
   ],
-  m:"Init → Discover → Call → Session ID (removed in July 2026!).",
-  f:String.raw`  1. Initialization  (version + capabilities)
-          │
-          ▼
-  2. Discovery       (tools + schemas)
-          │
-          ▼
-  3. Request/Result  (structured tool call)
-          │
-          ▼
-  4. Session ID      (tracks follow-up state)`,
-  imgs: [
-    { src: "./images/mcp/07-original-mcp-lifecycle.jpg", alt: "Original 4-step MCP lifecycle", cap: "Initialization, discovery, request and response, and session." },
-    { src: "./images/mcp/08-init-and-discovery.jpg", alt: "Initialization and discovery handshake" }
-  ]
-},
-{ s:2, q:"MCP vs APIs vs Skills vs Plugins",
-  lead:"They are **not competitors** — they are **layers in the same stack**: **API** executes, **MCP** connects, **Skill** teaches the workflow, and **Plugin** bundles them for one-click install.",
-  p:[
-    "**API (bottom):** how software talks to Gmail, Stripe, or GitHub.",
-    "**MCP (middle):** standardized layer letting AI discover and use API actions.",
-    "**Skill (top):** reusable instructions, brand voice, examples, scripts for *how* to do the job.",
-    "**Plugin (bundle):** installable package shipping skills + MCP servers together (e.g., OpenAI April 2026 marketplace, 90+ plugins)."
-  ],
-  m:"API executes · MCP connects · Skill instructs · Plugin packages.",
-  f:String.raw`  ┌─────────────────── Plugin (bundle) ───────────────────┐
-  │  [ Skill ]   how the task should be done              │
-  │      ▼                                                │
-  │  [ MCP ]     discover & call external capabilities    │
-  └──────┬────────────────────────────────────────────────┘
+  m:"2025 = handshake + Session ID (hard to scale). 2026 removed both!",
+  f:String.raw`  1. Initialize   ("Hi, I speak MCP v1")
+         │
          ▼
-     [ API ]     actually talks to Gmail / Stripe / GitHub`,
+  2. Discover     ("What tools do you have?")
+         │
+         ▼
+  3. Tool Call    ("Run send_email(...)")
+         │
+         ▼
+  4. Session ID   (Server 1 saves your state in RAM)
+                  ──► Req 2 hits Server 7 ──► LOST STATE ✗`,
   imgs: [
-    { src: "./images/mcp/09-mcp-api-skills-plugins.jpg", alt: "MCP vs API vs Skills vs Plugins diagram", cap: "Four complementary layers, not competing standards." },
-    { src: "./images/mcp/10-skill-mcp-api-stack.jpg", alt: "Skill on top of MCP on top of API", cap: "A skill uses an MCP server, which calls the underlying API." }
+    { src: "./images/mcp/07-original-mcp-lifecycle.jpg", alt: "Original 4-step MCP lifecycle", cap: "The original 2025 lifecycle: Init, Discovery, Request/Response, Session." },
+    { src: "./images/mcp/08-init-and-discovery.jpg", alt: "Initialization and discovery handshake", cap: "Old handshake before tool calls could even start." }
   ]
 },
-{ s:3, q:"MCP in 2026: Stateless Requests",
-  lead:"In July 2026, MCP **removed initialization and session IDs**. Every request is now **self-contained**, so any server instance can handle any call without sticky routing or shared session stores.",
+{ s:2, q:"API vs MCP vs Skill vs Plugin (4 layers, NOT rivals)",
+  lead:"People mix these 4 words up constantly. They are **not competing tools** — they **stack on top of each other** like a burger: **API** is the patty, **MCP** is the connector, **Skill** is the recipe, and **Plugin** is the meal box.",
   p:[
-    "At scale, Gmail MCP runs across many instances (Server 1, Server 7, Server 15).",
-    "With sessions, hitting a different server meant **lost state** or heavy shared Redis/sticky routing.",
-    "Stateless MCP moves required context into **each request** at the protocol level.",
-    "Result: trivially **horizontally scalable** behind any load balancer."
+    "**API:** How software actually hits Gmail or Stripe.",
+    "**MCP:** Standard plug letting AI *find and call* that API.",
+    "**Skill:** Instructions teaching the AI *how* to do the job well (tone, steps, examples, rules).",
+    "**Plugin:** A single installable bundle that packs **Skills + MCP servers** together so you don't wire them manually."
   ],
-  m:"No session ID = no sticky routing = scale horizontally.",
-  f:String.raw`  2025 (stateful)                       2026 (stateless)
-  ───────────────                       ────────────────
-  Req 1 ──► Server 1 (holds state)      Req 1 ──► Server 1 (self-contained)
-  Req 2 ──► Server 7 (missing state ✗)  Req 2 ──► Server 7 (works ✓)`,
+  m:"API executes · MCP connects · Skill teaches · Plugin bundles.",
+  f:String.raw`  ┌─────────────────── PLUGIN (one-click box) ───────────────────┐
+  │                                                              │
+  │   [ SKILL ]  "How to write our event reminder email"         │
+  │        │     (tone, required fields, checklist, scripts)     │
+  │        ▼                                                     │
+  │   [ MCP ]    "Standard plug to send & read Gmail"            │
+  └────────┬─────────────────────────────────────────────────────┘
+           ▼
+      [ API ]    "Gmail's actual HTTP endpoint"`,
   imgs: [
+    { src: "./images/mcp/09-mcp-api-skills-plugins.jpg", alt: "MCP vs API vs Skills vs Plugins diagram", cap: "Four complementary concepts — not four competitors." },
+    { src: "./images/mcp/10-skill-mcp-api-stack.jpg", alt: "Skill on top of MCP on top of API", cap: "Skill (how) → MCP (connect) → API (execute)." }
   ]
 },
-{ s:3, q:"Multi-Round Trip Requests (MRTR)",
-  lead:"Without sessions, how does a server pause and ask the user for confirmation? **MRTR** closes the first request with an **`input_required`** flag plus a small **request state token**.",
+{ s:3, q:"2026 Change #1: MCP Went Stateless (no more Session ID!)",
+  lead:"The **July 28, 2026 spec** deleted the `initialize` handshake and `Mcp-Session-Id`. Now every request is **self-contained** — like a postcard that already has your name, version, and return address on it.",
   p:[
-    "It is **not a server callback** — the first HTTP/MCP request finishes and closes.",
-    "Example: before sending hundreds of event emails, server returns `input_required` + state note.",
-    "Client asks the user, then sends a new request containing **user input + state note**.",
-    "Even if round 2 lands on **Server 10**, it has full context to finish."
+    "**Self-describing requests:** Every call carries protocol version & capabilities inside `_meta`.",
+    "**Clean HTTP headers:** `Mcp-Method` and `Mcp-Name` sit in headers so load balancers can route/limit calls *without* cracking open the JSON body.",
+    "**Explicit discovery:** Clients call `server/discover` when they need to check what tools exist.",
+    "**Big win:** Any request can hit **any** server copy — zero sticky routing, zero lost state."
   ],
-  m:"Close request → flag input_required + state → client replies with both.",
-  f:String.raw`  Client ──► Server 1: "email all 500 registrants"
-  Client ◄── Server 1: { status: "input_required", state: "..." }  (closes!)
-       │
-  [ User confirms ]
-       │
-  Client ──► Server 10: { input: "yes", state: "..." }
-  Client ◄── Server 10: { status: "done" }`
+  m:"No handshake · No Session ID · Any server can handle any request.",
+  f:String.raw`  2025 (stateful)                       2026-07-28 (stateless)
+  ───────────────                       ──────────────────────
+  Req 1 ──► Server 1 (stores state)     Req 1 ──► Server 1 (self-contained ✓)
+  Req 2 ──► Server 7 (FAIL ✗)           Req 2 ──► Server 7 (WORKS ✓)
+                                        Req 3 ──► Server 9 (WORKS ✓)`
 },
-{ s:3, q:"MCP Tasks: Handling Long-Running Work",
-  lead:"For work that takes **minutes or hours** (codebase analysis, deep research, bulk processing), **MCP Tasks** returns a **task handle** immediately instead of holding a request open.",
+{ s:3, q:"2026 Change #2: Multi-Round Trip Requests (MRTR)",
+  lead:"Wait — if the server has **no memory**, how can it pause and ask *'Are you sure you want to email 500 people?'* **MRTR** solves this by closing request #1 with a **sticky note** (`input_required` + signed state handle).",
   p:[
-    "Old MCP assumed **short tool calls** (search, read, send).",
-    "2026 agents run long workflows across **thousands of records** or large repos.",
-    "Server creates a background task and returns a **task handle** right away.",
-    "Client **polls** that handle at regular intervals until done."
+    "**NOT a callback:** The server does *not* call you back later. Request #1 cleanly closes.",
+    "**The sticky note:** Server returns `input_required` + a small signed continuation handle (like an HMAC token) reminding itself where it paused.",
+    "**Resume anywhere:** You say *'Yes, send it'*. Your client sends request #2 with `'Yes'` + the sticky note.",
+    "**Even Server 10 can finish it:** Because the state rides inside the sticky note, any server copy picks up right where Server 1 stopped."
   ],
-  m:"Don't hold connections open for hours — return a task handle and poll.",
-  f:String.raw`  Client ──► Server: "analyze full repo"
-  Client ◄── Server: { task_id: "t_91" }  (returns fast!)
-       │
-  [ poll status(t_91) every N seconds ]
-       │
-  Client ◄── Server: { status: "complete", result: ... }`,
+  m:"Close Req 1 → return input_required + sticky note → Req 2 sends answer + note.",
+  f:String.raw`  Client ──► Server 1: "Email all 500 registrants"
+  Client ◄── Server 1: { status: "input_required", handle: "sig_abc" }
+                       (connection CLOSES — no waiting!)
+         │
+         ▼
+    [ User clicks YES ]
+         │
+         ▼
+  Client ──► Server 10: { input: "YES", handle: "sig_abc" }
+  Client ◄── Server 10: { status: "done", sent: 500 }  ✓`
+},
+{ s:3, q:"2026 Change #3: MCP Tasks (for long-running work)",
+  lead:"Old MCP assumed every tool call finishes in **2 seconds**. 2026 agents scan giant codebases or run deep research for **minutes or hours**. **MCP Tasks** gives you a **ticket number** immediately so you don't sit on hold.",
+  p:[
+    "**Moved into an official extension:** `io.modelcontextprotocol/tasks` (keeps core MCP tiny).",
+    "**Instant reply:** Server returns a `task_id` handle right away — connection closes cleanly.",
+    "**Simple polling controls:** Check progress (`tasks/get`), update (`tasks/update`), or stop it (`tasks/cancel`).",
+    "**Think of pizza delivery:** You get an order ID and refresh the tracker — you don't stay on the phone for 45 minutes."
+  ],
+  m:"Long job? Return a ticket ID right away, then poll tasks/get until done.",
+  f:String.raw`  Client ──► Server: "Analyze 10,000 support tickets"
+  Client ◄── Server: { task_id: "t_42", status: "working" }  (fast!)
+         │
+         ├──► poll: tasks/get("t_42") ──► 40% done
+         ├──► poll: tasks/get("t_42") ──► 85% done
+         └──► poll: tasks/get("t_42") ──► COMPLETE + result ✓
+         (or tasks/cancel("t_42") to stop early)`
+},
+{ s:4, q:"2026 Change #4: Security & Enterprise-Managed Auth",
+  lead:"When AI connects to company email, code, and CRM, letting every employee click *'Allow'* on random servers is scary. **2026 locked auth down** with central IT control and stronger OAuth 2.1 checks.",
+  p:[
+    "**Enterprise-Managed Auth (EMA):** IT approves a central allowlist of MCP servers via the company IdP — employees don't vet servers one by one.",
+    "**Client ID Metadata Documents (CIMD):** Replaces messy dynamic client registration with a static, verifiable identity document.",
+    "**Issuer (`iss`) check:** Stops mix-up attacks by proving *which* auth server issued the token.",
+    "**Resource Indicators (RFC 8707):** A token made for Slack MCP **cannot** be replayed against Gmail MCP."
+  ],
+  m:"Central IT allowlist · Verifiable client docs · Tokens locked to one server.",
+  f:String.raw`  1,000 Employees ──► Company IdP / Allowlist (EMA)
+                             │  checks: issuer (iss) + CIMD + token scope
+                             ├──► Approved: Gmail MCP   ✓
+                             ├──► Approved: GitHub MCP  ✓
+                             └──► Blocked:  Random MCP  ✗`,
   imgs: [
+    { src: "./images/mcp/13-mcp-2026-four-shifts.jpg", alt: "Four major MCP 2026 shifts", cap: "The 4 big shifts: Stateless, Tasks, Security & Auth, and Production-ready extensions." },
+    { src: "./images/mcp/14-enterprise-managed-auth.jpg", alt: "Enterprise-managed authorization", cap: "IT vets and monitors approved MCP servers once for the whole company." }
   ]
 },
-{ s:4, q:"MCP Security & Enterprise Authorization",
-  lead:"July 2026 tightened auth: **issuer-bound credentials**, **client metadata documents** (replacing dynamic registration), and stable **enterprise-managed authorization**.",
+{ s:4, q:"Extensions, MCP Apps & Caching (Production Ready)",
+  lead:"**2025** was about *getting MCP to work*. **2026** is about *running MCP safely at scale* — keeping the core tiny with **Extensions**, returning real UIs with **MCP Apps**, and saving bandwidth with **Caching**.",
   p:[
-    "Clients now verify exactly **which auth server** issued a credential.",
-    "**Client metadata documents** give auth servers a predictable way to identify clients.",
-    "**Enterprise-managed auth:** IT approves & monitors a curated list of MCP servers centrally.",
-    "Still **not magic** — it strengthens the protocol but doesn't solve every security risk alone."
+    "**Extensions:** Optional features (Tasks, Apps, Enterprise Auth) live outside the core spec so small servers stay simple.",
+    "**MCP Apps:** A server can send back an **interactive dashboard, form, or CRM card** — not just walls of text.",
+    "**List caching:** Tool catalogs carry cache hints so clients stop re-fetching the exact same tool list every turn.",
+    "**1-sentence summary:** 2025 = *connect to tools*. 2026 = *scale, secure, and operate in production*."
   ],
-  m:"Issuer-bound creds · Metadata docs · Central IT allowlist.",
-  f:String.raw`  Employees (1,000s) ──► Company Auth / Allowlist ──► Approved MCP Servers
-                         (vetted once centrally)      (Gmail · Slack · GitHub)`,
+  m:"Small core + optional extensions + rich UIs + caching = production MCP.",
+  f:String.raw`  CORE MCP (small, stateless, fast)
+    ├── Extension: Tasks             (long background jobs)
+    ├── Extension: Enterprise Auth   (central IT allowlist)
+    ├── Extension: MCP Apps          (interactive dashboards/forms)
+    └── Caching                      (don't re-fetch tool lists)`,
   imgs: [
-    { src: "./images/mcp/13-mcp-2026-four-shifts.jpg", alt: "Four major MCP 2026 shifts", cap: "Stateless · Tasks · Security & Authorization · Production ready." },
-    { src: "./images/mcp/14-enterprise-managed-auth.jpg", alt: "Enterprise-managed authorization", cap: "Centrally approve and monitor MCP servers instead of per-user approvals." }
-  ]
-},
-{ s:4, q:"Extensions, MCP Apps, Caching & Production Shift",
-  lead:"MCP 2026 became **modular and production-ready**: optional features live as **Extensions**, servers can return rich UIs via **MCP Apps**, and list responses support **caching**.",
-  p:[
-    "**Extensions:** Tasks, MCP Apps, and enterprise auth stay modular outside the core spec.",
-    "**MCP Apps:** return interactive dashboards, forms, or CRM views — not just text.",
-    "**Caching:** tool lists include caching headers so clients stop re-fetching catalogs.",
-    "**Big shift:** 2025 = *can it connect?*  ·  2026 = *can it run reliably at scale?*"
-  ],
-  m:"2025 = connectivity. 2026 = scale, security, long work, and modularity.",
-  f:String.raw`  2025                              2026
-  ────                              ────
-  Standard way to connect           Stateless · MRTR · Tasks
-  Early functionality               Enterprise auth · Extensions
-                                    MCP Apps · Caching`,
-  imgs: [
-    { src: "./images/mcp/15-extensions-apps-ecosystem.jpg", alt: "MCP extensions and apps ecosystem", cap: "Optional capabilities like Tasks, Apps, and Enterprise Auth live as extensions." },
-    { src: "./images/mcp/16-mcp-2025-vs-2026.jpg", alt: "MCP 2025 vs 2026 mindset shift", cap: "2025: standard way to connect. 2026: built for scale and production." }
+    { src: "./images/mcp/15-extensions-apps-ecosystem.jpg", alt: "MCP extensions and apps ecosystem", cap: "Tasks, Apps, and Enterprise Auth live as modular extensions." },
+    { src: "./images/mcp/16-mcp-2025-vs-2026.jpg", alt: "MCP 2025 vs 2026 mindset shift", cap: "2025: standard way to connect. 2026: built for production scale." }
   ]
 }
 ];
 
 const D14 = [
-{ s:0, q:"What is MCP, and why did it explode in 2026?",
-  lead:"**Model Context Protocol (MCP)** is an **open standard** for connecting AI applications to external tools and data. ChatGPT MCP calls grew **98x** (Jan–Aug 2026) and companies reported **500%+** usage growth as MCP shifted from early connectivity to production scale.",
+{ s:0, q:"Explain MCP in 2 sentences (no jargon).",
+  lead:"**MCP (Model Context Protocol)** is like a **USB-C port for AI** — one open standard that lets any AI app plug into external tools and data (Gmail, GitHub, CRM, DBs) without custom glue code for every single app.",
   p:[
-    "Introduced by Anthropic (late 2024); adopted by OpenAI & Google (mid 2025).",
-    "Agents work across real systems: email, calendar, CRM, databases, GitHub.",
-    "2026 updates (stateless, tasks, stronger auth, extensions) unlocked enterprise adoption."
+    "Started by Anthropic (late 2024); adopted by OpenAI & Google (mid 2025).",
+    "2026 explosion: **98x** ChatGPT MCP calls and **500%+** company server usage growth."
   ],
-  f:String.raw`  AI App ──► MCP (open standard) ──► Tools & Data (Gmail, GitHub, CRM, DB)`,
+  f:String.raw`  Any AI App ──► [ MCP (USB-C plug) ] ──► Gmail / GitHub / Slack / DB`,
   imgs: [
     { src: "./images/mcp/01-mcp-2026-agenda.jpg", alt: "MCP 2026 agenda" },
     { src: "./images/mcp/02-mcp-open-standard.jpg", alt: "MCP open standard definition" }
   ]
 },
 { s:0, q:"Why do we need MCP if APIs already exist?",
-  lead:"APIs are built for **developers writing deterministic code**. MCP adds a **standardized middle layer** that gives AI models tool descriptions, argument schemas, discovery, structured responses, and shared auth — without every team inventing its own bridge.",
+  lead:"APIs are built for **human developers** reading docs and hardcoding calls. MCP adds a **standard menu on top of APIs** so an AI model can discover tools, see exact input fields, invoke them, and handle auth consistently — **without replacing the API**.",
   p:[
-    "APIs stay at the bottom; MCP wraps them with AI-ready context.",
-    "Avoids custom per-framework tool discovery and invocation glue.",
-    "Standardizes OAuth / API key / permission plumbing."
+    "API = the kitchen doing the work.",
+    "MCP = the standard menu + auth bridge for AI."
   ],
-  f:String.raw`  Natural language ──► Agent ──► MCP ──► Underlying API ──► Action`,
+  f:String.raw`  AI Agent ──► MCP (menu + schemas + auth) ──► API (executes work)`,
   imgs: [
     { src: "./images/mcp/04-security-auth-bridge.jpg", alt: "MCP security and auth bridge" }
   ]
 },
-{ s:1, q:"Explain Host, MCP Client, and MCP Server with a concrete example.",
-  lead:"The **Host** is the app you talk to (e.g., Codex). Inside it, the **MCP Client** manages protocol calls. It connects to an **MCP Server** (e.g., Gmail MCP Server), which translates MCP requests into real **Gmail API** calls. Responses return in two hops: **Server → Client → Host**.",
+{ s:1, q:"What are Host, MCP Client, and MCP Server?",
+  lead:"**Host** = the app you use (Codex, Cursor, Claude Code). **MCP Client** = the connector inside the host that sends/receives MCP calls. **MCP Server** = the adapter wrapping Gmail/GitHub that translates MCP calls into real API calls. Replies travel back in 2 hops: **Server → Client → Host**.",
   p:[
-    "Host manages the LLM, context window, and user permissions.",
-    "MCP Client handles discovery, request sending, and response parsing.",
-    "MCP Server exposes standardized tools and hides API-specific details."
+    "Host manages the LLM, context, and user permissions.",
+    "Client speaks MCP on the wire.",
+    "Server hides API-specific details."
   ],
-  f:String.raw`  Host (Codex) [Model + MCP Client] ◄──► Gmail MCP Server ◄──► Gmail API`,
+  f:String.raw`  [ Host: Model + MCP Client ] ◄──MCP──► [ MCP Server ] ◄──HTTP──► [ API ]`,
   imgs: [
-    { src: "./images/mcp/05-mcp-architecture-map.jpg", alt: "MCP architecture map" },
+    { src: "./images/mcp/05-mcp-architecture-map.jpg", alt: "MCP architecture map" }
   ]
 },
-{ s:1, q:"What were the 4 steps of the original MCP lifecycle?",
-  lead:"**Initialization** (agree on version & capabilities), **Discovery** (list tools & schemas), **Request/Response** (run tool calls), and **Session ID** (tie follow-up calls together).",
+{ s:1, q:"What was the old 2025 MCP lifecycle, and why did it break at scale?",
+  lead:"4 steps: **Initialize → Discover → Request/Response → Session ID**. Keeping a Session ID in server RAM meant that if request #1 hit **Server 1** and request #2 hit **Server 7**, state was lost unless you built sticky routing or shared Redis.",
   p:[
-    "Initialization + session IDs required servers to remember ongoing client state.",
-    "Discovery returned tool names, descriptions, and argument schemas.",
-    "The July 2026 spec removed initialization and session IDs."
+    "July 2026 spec removed both the `initialize` handshake and `Mcp-Session-Id`.",
+    "Discovery is now an explicit `server/discover` call."
   ],
-  f:String.raw`  Init ──► Discovery ──► Request/Response ──► Session ID`,
+  f:String.raw`  Init ──► Discover ──► Call ──► Session ID (RAM) ──► Server 7 MISS ✗`,
   imgs: [
     { src: "./images/mcp/07-original-mcp-lifecycle.jpg", alt: "Original MCP lifecycle" },
     { src: "./images/mcp/08-init-and-discovery.jpg", alt: "Initialization and discovery" }
   ]
 },
-{ s:2, q:"How do APIs, MCP, Skills, and Plugins differ?",
-  lead:"They stack cleanly: **API** executes the action, **MCP** connects AI to the API, **Skill** holds reusable workflow instructions (how to do the task), and **Plugin** bundles skills + MCP servers into one installable package.",
+{ s:2, q:"API vs MCP vs Skill vs Plugin — how do they differ?",
+  lead:"They are **4 stacked layers**: **API** executes the action, **MCP** connects AI to the API, **Skill** teaches the AI *how* to do the job (rules/tone/steps), and **Plugin** is the installable box bundling Skills + MCP servers together.",
   p:[
-    "API = bottom layer (Gmail API).",
-    "MCP = connection layer (Gmail MCP server).",
-    "Skill = workflow layer (event-reminder email rules & tone).",
-    "Plugin = distribution bundle (single install in Codex / ChatGPT)."
+    "Example (event email): Gmail **API** sends → Gmail **MCP** exposes `send_email` → Reminder **Skill** writes the email → Gmail **Plugin** installs it all in one click."
   ],
-  f:String.raw`  Plugin = [ Skill(s) + MCP Server(s) ] ──► API`,
+  f:String.raw`  Plugin = [ Skill (how) + MCP (connect) ] ──► API (execute)`,
   imgs: [
     { src: "./images/mcp/09-mcp-api-skills-plugins.jpg", alt: "MCP vs API vs Skills vs Plugins" },
     { src: "./images/mcp/10-skill-mcp-api-stack.jpg", alt: "Skill MCP API stack" }
   ]
 },
-{ s:3, q:"Why did MCP go stateless in July 2026?",
-  lead:"Popular MCP servers run across **many instances**. Session state broke horizontal scaling unless you added sticky routing or shared session stores. Removing initialization and session IDs made every request **self-contained**.",
+{ s:3, q:"How does stateless MCP (July 2026) actually work?",
+  lead:"Every request is **self-contained**: version and capabilities ride in `_meta`, and routing info sits in HTTP headers (`Mcp-Method`, `Mcp-Name`). Any server copy behind a load balancer can handle any request.",
   p:[
-    "Request 1 hitting Server 1 and Request 2 hitting Server 7 no longer breaks.",
-    "Less infrastructure complexity behind load balancers.",
-    "Client includes required protocol context on every request."
+    "Zero `initialize` handshake.",
+    "Zero `Mcp-Session-Id`.",
+    "Gateways can route and meter traffic without parsing JSON bodies."
   ],
-  f:String.raw`  Self-contained request ──► ANY MCP server instance ✓`,
-  imgs: [
-  ]
+  f:String.raw`  Req (_meta + headers) ──► ANY server behind load balancer ✓`
 },
-{ s:3, q:"What are Multi-Round Trip Requests (MRTR), and why aren't they callbacks?",
-  lead:"When a stateless server needs more input mid-work (e.g., confirm sending 500 emails), it **closes the first request** with `input_required` and a small **state note**. The client replies in a new request with the user's answer + that state note — no callback, and any server instance can finish.",
+{ s:3, q:"What is a Multi-Round Trip Request (MRTR)?",
+  lead:"When a stateless server needs human input mid-task (e.g., confirm sending 500 emails), it **closes request #1** and returns `input_required` + a signed **continuation handle**. Request #2 sends the user's answer + that handle — so **any** server instance can finish. It is **not** a callback.",
   p:[
-    "First request completes immediately (no hanging socket).",
-    "Server passes state back to itself via the client.",
-    "Solves human-in-the-loop confirmation without server sessions."
+    "No hanging open HTTP connection.",
+    "Server passes a signed sticky note back to itself via the client."
   ],
-  f:String.raw`  Req 1 ──► input_required + state (close) ──► User input ──► Req 2 + state ──► Done`
+  f:String.raw`  Req 1 ──► input_required + handle (close) ──► User YES ──► Req 2 + handle ──► Done ✓`
 },
-{ s:3, q:"How do MCP Tasks handle long-running agent work?",
-  lead:"Instead of keeping an MCP request open for minutes or hours, the server returns a **task handle** right away. The client **polls** that handle at intervals for progress and the final result.",
+{ s:3, q:"How do MCP Tasks handle jobs that take minutes or hours?",
+  lead:"Instead of keeping a request open until it times out, the server returns a **`task_id` handle immediately**. The client polls **`tasks/get`** (or calls `tasks/update` / `tasks/cancel`) until the work finishes. Tasks live in the official `io.modelcontextprotocol/tasks` extension.",
   p:[
-    "Built for codebase analysis, bulk processing, and deep research.",
-    "Prevents timeouts and tied-up connections.",
-    "Ships as part of the modular MCP extension system."
+    "Built for large repo analysis, batch jobs, and deep research.",
+    "Prevents timeouts and frees server connections."
   ],
-  f:String.raw`  Request ──► task_id (immediate) ──► poll status ──► final result`,
-  imgs: [
-  ]
+  f:String.raw`  Start job ──► task_id (instant) ──► poll tasks/get ──► Result ✓`
 },
-{ s:4, q:"What changed in MCP security and enterprise authorization?",
-  lead:"July 2026 introduced **issuer-bound credentials**, replaced dynamic client registration with **client metadata documents**, and stabilized **enterprise-managed authorization** so IT can centrally approve and monitor MCP servers.",
+{ s:4, q:"What tightened in MCP security in 2026?",
+  lead:"1) **Enterprise-Managed Auth (EMA)** lets IT centrally approve MCP servers via the company IdP. 2) **Client ID Metadata Documents (CIMD)** replace dynamic client registration. 3) Strict **`iss` validation** + **RFC 8707 Resource Indicators** stop mix-up and token-replay attacks.",
   p:[
-    "Clients verify which exact authorization server issued a credential.",
-    "Predictable client identity via metadata documents.",
-    "Better defense-in-depth, though not a silver bullet for all risks."
+    "Employees stop clicking 'Allow' on random unvetted servers.",
+    "A token issued for one MCP server can't be replayed on another."
   ],
-  f:String.raw`  Central IT allowlist ──► Verified issuer + metadata doc ──► Approved servers`,
+  f:String.raw`  Company IdP (EMA) + CIMD + iss check + RFC 8707 ──► Approved MCP only ✓`,
   imgs: [
     { src: "./images/mcp/13-mcp-2026-four-shifts.jpg", alt: "MCP 2026 four shifts" },
     { src: "./images/mcp/14-enterprise-managed-auth.jpg", alt: "Enterprise managed authorization" }
   ]
 },
-{ s:4, q:"What are MCP Extensions, MCP Apps, and list caching?",
-  lead:"**Extensions** keep optional features (Tasks, Apps, Enterprise Auth) outside the core protocol. **MCP Apps** let servers return interactive UIs (dashboards, forms). **Caching** lets clients reuse tool lists instead of re-fetching them on every turn.",
+{ s:4, q:"What are Extensions, MCP Apps, and list caching?",
+  lead:"**Extensions** keep optional features (Tasks, Apps, EMA) out of the core protocol. **MCP Apps** let servers return interactive UIs (dashboards, forms) instead of plain text. **Caching** stops clients from re-fetching the same tool list on every turn.",
   p:[
-    "Not every client/server has to implement every extension.",
-    "MCP Apps go beyond plain text/JSON responses.",
-    "Overall shift: 2025 connectivity → 2026 production reliability."
+    "2025 mindset = *just connect to tools*.",
+    "2026 mindset = *run reliably, securely, and at scale in production*."
   ],
-  f:String.raw`  Core MCP + [ Extensions: Tasks · Apps · Enterprise Auth ] + Caching`,
+  f:String.raw`  Core MCP + [ Tasks · EMA · MCP Apps ] + Tool-list caching = Production Ready`,
   imgs: [
     { src: "./images/mcp/15-extensions-apps-ecosystem.jpg", alt: "MCP extensions and apps" },
     { src: "./images/mcp/16-mcp-2025-vs-2026.jpg", alt: "MCP 2025 vs 2026" }

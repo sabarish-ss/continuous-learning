@@ -1,0 +1,29 @@
+{
+  "updated": "2026-12-26",
+  "topics": {
+    "sc1":           { "status": "done",        "note": "Completed 2026-12-26 (24 diagrams saved)" },
+    "sc2":           { "status": "todo" },
+    "sc3":           { "status": "todo" },
+    "sc4":           { "status": "todo" },
+    "sc5":           { "status": "todo" },
+    "deepdive":      { "status": "in_progress", "note": "25 diagrams saved" },
+    "evals":         { "status": "todo" },
+    "patterns":      { "status": "todo" },
+    "sysdesign":     { "status": "todo" },
+    "judgment":      { "status": "todo" },
+    "projects":      { "status": "todo" },
+    "rag":           { "status": "todo" },
+    "jev":           { "status": "todo" },
+    "mcp":           { "status": "todo" },
+    "llmops":        { "status": "todo" },
+    "agents":        { "status": "todo" },
+    "mcp2026":       { "status": "in_progress" },
+    "mcp20min":      { "status": "todo" },
+    "cheaper-model": { "status": "todo" },
+    "concepts21":    { "status": "todo" },
+    "fast70":        { "status": "in_progress", "note": "Top 15 core Qs" },
+    "cheatsheet":    { "status": "todo" },
+    "converse":      { "status": "todo" },
+    "references":    { "status": "todo" }
+  }
+}

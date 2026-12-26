@@ -266,13 +266,21 @@ const SOURCE_GROUPS = [
   { key: "self", title: "04 · My Knowledge Base",         color: "#d29922", bg: "rgba(210,153,34,0.06)",  ids: ["fast70","deepdive","cheatsheet","converse","references"] }
 ];
 
+let REMOTE_PROGRESS = { topics: {} };
+fetch("./progress-track.json", { cache: "no-store" })
+  .then(r => r.ok ? r.json() : null)
+  .then(j => { if (j && j.topics) { REMOTE_PROGRESS = j; if (document.body.classList.contains("home-on")) home(); } })
+  .catch(() => {});
+
 function renderCard(dk, k, grp) {
-  const accent = dk.now ? "#d29922" : grp.color;
-  const tint   = dk.now ? "rgba(210,153,34,0.12)" : grp.bg;
-  const style  = ' style="border-left:' + (dk.now ? '3' : '2') + 'px solid ' + accent + ';background:' + tint + '"';
+  const st = (REMOTE_PROGRESS.topics[dk.id] || {}).status;
+  const badge = st === "done" ? ' <span style="color:#2dba4e;font-size:12px">✓</span>' : st === "in_progress" ? ' <span style="color:#d29922;font-size:10px">●</span>' : '';
+  const accent = dk.now ? "#d29922" : st === "done" ? "#2dba4e" : grp.color;
+  const tint   = dk.now ? "rgba(210,153,34,0.12)" : st === "done" ? "rgba(45,186,78,0.08)" : grp.bg;
+  const style  = ' style="border-left:' + (dk.now || st === "done" ? '3' : '2') + 'px solid ' + accent + ';background:' + tint + '"';
   if (dk.url) {
     return '<div class="card"' + style + '>' +
-      '<h2>' + esc(dk.name) + '</h2>' +
+      '<h2>' + esc(dk.name) + badge + '</h2>' +
       '<div class="meta">' + esc(grp.title.replace(/^\d+ · /, "")) + ' · External</div>' +
       '<div class="modes">' +
         '<a class="mbtn qa" style="text-decoration:none" href="' + dk.url + '" target="_blank" rel="noopener">' +
@@ -287,7 +295,7 @@ function renderCard(dk, k, grp) {
       '<div class="prog"><div style="width:' + pr.pct + '%"></div></div></button>';
   };
   return '<div class="card"' + style + '>' +
-    '<h2>' + esc(dk.name) + '</h2>' +
+    '<h2>' + esc(dk.name) + badge + '</h2>' +
     '<div class="meta">' + (dk.G ? dk.G.length + ' lessons · ' : '') + dk.D.length + ' Qs · ' + dk.S.length + ' sec</div>' +
     '<div class="modes">' +
       (dk.G ? btn("learn", "Learn", dk.G.length + " L") : '') +
@@ -305,9 +313,10 @@ function home() {
 
   const totalQs = DECKS.reduce((a, d) => a + (d.D ? d.D.length : 0), 0);
   const totalLs = DECKS.reduce((a, d) => a + (d.G ? d.G.length : 0), 0);
+  const doneCnt = DECKS.filter(d => (REMOTE_PROGRESS.topics[d.id] || {}).status === "done").length;
   const statsBar =
     '<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:0 0 14px;padding:10px 14px;border:1px solid #30363d;border-radius:10px;background:#161b22;font-size:13px">' +
-      '<span><strong style="font-size:16px">' + DECKS.length + '</strong> topics</span>' +
+      '<span><strong style="font-size:16px;color:#2dba4e">' + doneCnt + '/' + DECKS.length + '</strong> done</span>' +
       '<span><strong style="font-size:16px">' + SOURCE_GROUPS.length + '</strong> sources</span>' +
       '<span><strong style="font-size:16px">' + totalLs + '</strong> lessons</span>' +
       '<span><strong style="font-size:16px">' + totalQs + '</strong> questions</span>' +

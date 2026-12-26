@@ -1,7 +1,8 @@
 /* ═════════════════════ DECK 15: REFERENCES ═════════════════════ */
 const S15 = [
   "1 · Scaler Content · Agentic AI Series (01–05)",
-  "2 · Fast-Track Learning Order (Full Table)"
+  "2 · Fast-Track Learning Order (Full Table)",
+  "3 · External Articles & Research"
 ];
 
 const D15 = [
@@ -80,5 +81,13 @@ const D15 = [
   17 | Ship    | #agents            | AWS · Strands multi-agent patterns
   18 | Speak   | #cheatsheet        | 30 plain-English recall questions
   19 | Speak   | #converse          | Spoken intro & project walkthroughs`
+},
+{ s:2, q:"Anthropic — Building Effective Agents",
+  lead:"Open the canonical guide: [https://www.anthropic.com/research/building-effective-agents](https://www.anthropic.com/research/building-effective-agents)",
+  p:[
+    "**Why read it:** The classic blueprint separating **workflows** (chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer) from **autonomous agents**.",
+    "**Rule of thumb:** Start with the simplest solution — only add agentic complexity when it measurably improves outcomes."
+  ],
+  f:String.raw`  Prompt ──► Augmented LLM ──► Workflows (5 patterns) ──► Autonomous Agent`
 }
 ];

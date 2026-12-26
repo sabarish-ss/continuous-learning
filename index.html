@@ -181,6 +181,7 @@
 <script src="./data/cheatsheet.js"></script>
 <script src="./data/converse.js"></script>
 <script src="./data/mcp2026.js"></script>
+<script src="./data/references.js"></script>
 <script>
 const DECKS = [
   { id: "agentic",   name: "Agentic AI Engineering",      S: S,  D: D  },
@@ -196,7 +197,8 @@ const DECKS = [
   { id: "agents",    name: "AGENTS (AWS · Strands) · 🧬", S: S11, D: D11, G: G11 },
   { id: "cheatsheet", name: "Master Cheat Sheet · ⚡",    S: S12, D: D12 },
   { id: "converse",   name: "Converse · 🗣️",              S: S13, D: D13 },
-  { id: "mcp2026",    name: "MCP 2026 · 🔌",              S: S14, D: D14, G: G14 }
+  { id: "mcp2026",    name: "MCP 2026 · 🔌",              S: S14, D: D14, G: G14 },
+  { id: "references", name: "References · 🔗",            S: S15, D: D15 }
 ];
 const posKey = (dk, m) => "ai60:pos:" + dk.id + (m === "learn" ? ":learn" : "");
 if (localStorage.getItem("ai60") !== null && localStorage.getItem(posKey(DECKS[0])) === null) {

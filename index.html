@@ -225,7 +225,7 @@ function progress(dk, m) {
   const saved = localStorage.getItem(posKey(dk, m));
   const p = Math.min(+saved || 0, list.length - 1);
   return { pct: saved === null ? 0 : (p + 1) / list.length * 100,
-           label: saved === null ? "Start →" : "Continue at " + (m === "learn" ? "L" : "Q") + (p + 1) + " →" };
+           label: saved === null ? "Start →" : "Continue at " + (m === "learn" ? "L" : "Q") + (p + 1) + " (" + (p + 1) + "/" + list.length + ") →" };
 }
 
 function setHash(h, push) {
@@ -275,9 +275,9 @@ fetch("./progress-track.json", { cache: "no-store" })
 function renderCard(dk, k, grp) {
   const st = (REMOTE_PROGRESS.topics[dk.id] || {}).status;
   const badge = st === "done" ? ' <span style="color:#2dba4e;font-size:12px">✓</span>' : st === "in_progress" ? ' <span style="color:#d29922;font-size:10px">●</span>' : '';
-  const accent = dk.now ? "#d29922" : st === "done" ? "#2dba4e" : grp.color;
-  const tint   = dk.now ? "rgba(210,153,34,0.12)" : st === "done" ? "rgba(45,186,78,0.08)" : grp.bg;
-  const style  = ' style="border-left:' + (dk.now || st === "done" ? '3' : '2') + 'px solid ' + accent + ';background:' + tint + '"';
+  const accent = dk.now ? "#d29922" : grp.color;
+  const tint   = dk.now ? "rgba(210,153,34,0.12)" : grp.bg;
+  const style  = ' style="border-left:' + (dk.now ? '3' : '2') + 'px solid ' + accent + ';background:' + tint + '"';
   if (dk.url) {
     return '<div class="card"' + style + '>' +
       '<h2>' + esc(dk.name) + badge + '</h2>' +

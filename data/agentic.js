@@ -41,7 +41,50 @@ const D = [
              │                      │
              ▼                      │
   Append tool result ───────────────┘
-  (role: tool, tool_call_id)`
+  (role: tool, tool_call_id)`,
+  c:String.raw`// 1. TOOLS LIST (sent on every call so the LLM knows its menu)
+{
+  "tools": [
+    {
+      "name": "current_time",
+      "description": "Get current time for a timezone",
+      "input_schema": {
+        "type": "object",
+        "properties": { "timezone": { "type": "string" } },
+        "required": ["timezone"]
+      }
+    }
+  ]
+}
+
+// 2. USER PROMPT
+{ "role": "user", "content": "What time is it in Bangalore and New York?" }
+
+// 3. LLM RETURNS stop_reason = "tool_use" (model asks; my code executes!)
+{
+  "role": "assistant",
+  "stop_reason": "tool_use",
+  "content": [
+    { "type": "tool_use", "id": "call_1", "name": "current_time", "input": { "timezone": "Asia/Kolkata" } },
+    { "type": "tool_use", "id": "call_2", "name": "current_time", "input": { "timezone": "America/New_York" } }
+  ]
+}
+
+// 4. MY RUNTIME EXECUTES & SENDS BACK TOOL RESULTS (matching exact IDs)
+{
+  "role": "user",
+  "content": [
+    { "type": "tool_result", "tool_use_id": "call_1", "content": "26 Dec 2026 09:50 PM IST" },
+    { "type": "tool_result", "tool_use_id": "call_2", "content": "26 Dec 2026 11:20 AM EST" }
+  ]
+}
+
+// 5. LLM RETURNS stop_reason = "end_turn" (loop exits!)
+{
+  "role": "assistant",
+  "stop_reason": "end_turn",
+  "content": "It is 9:50 PM IST in Bangalore and 11:20 AM EST in New York."
+}`
 },
 { s:0, q:"What happens internally when an LLM returns a function call instead of normal text?",
   lead:"Internally it's still **next-token prediction**. The model was trained to emit special tokens that mark a tool call, and the API **parses those into a structured object**.",

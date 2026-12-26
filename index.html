@@ -193,11 +193,11 @@ const DECKS = [
   { id: "sc4", name: "04 · How Agents Talk · 🎓 SC",            url: "https://scaler-content.github.io/How-agents-talk/", S: ["Scaler Content"], D: [] },
   { id: "sc5", name: "05 · Shipping Agents to Prod · 🎓 SC",    url: "https://scaler-content.github.io/shipping-agents-to-production/", S: ["Scaler Content"], D: [] },
   { id: "agentic",   name: "Agentic AI Engineering",      S: S,  D: D  },
-  { id: "evals",     name: "AI Evals",                    S: S2, D: D2, G: G2 },
-  { id: "patterns",  name: "AI Agent Design Patterns",    S: S3, D: D3, G: G3 },
-  { id: "sysdesign", name: "AI System Design (5 Layers)", S: S4, D: D4, G: G4 },
-  { id: "judgment",  name: "AI Engineering Judgment · 🐼", S: S5, D: D5, G: G5 },
-  { id: "projects",  name: "AI Engineering Projects",     S: S6, D: D6, G: G6 },
+  { id: "evals",     name: "AI Evals · 🎙️ AR",                    ar: true, S: S2, D: D2, G: G2 },
+  { id: "patterns",  name: "AI Agent Design Patterns · 🎙️ AR",    ar: true, S: S3, D: D3, G: G3 },
+  { id: "sysdesign", name: "AI System Design (5 Layers) · 🎙️ AR", ar: true, S: S4, D: D4, G: G4 },
+  { id: "judgment",  name: "AI Engineering Judgment · 🐼 · 🎙️ AR", ar: true, S: S5, D: D5, G: G5 },
+  { id: "projects",  name: "AI Engineering Projects · 🎙️ AR",     ar: true, S: S6, D: D6, G: G6 },
   { id: "rag",       name: "Advanced RAG",                S: S7, D: D7, G: G7 },
   { id: "jev",       name: "System-1 Models (Jev)",       S: S8, D: D8, G: G8 },
   { id: "mcp",       name: "MCP & Agent Protocols",       S: S9, D: D9, G: G9 },
@@ -284,7 +284,7 @@ function home() {
           '</a>' +
         '</div></div>';
     }
-    return '<div class="card">' +
+    return '<div class="card"' + (dk.ar ? ' style="border-left:2px solid #6f8f82"' : '') + '>' +
       '<h2>' + esc(dk.name) + '</h2>' +
       '<div class="meta">' + (dk.G ? dk.G.length + ' lessons · ' : '') + dk.D.length + ' questions · ' + dk.S.length + ' sections</div>' +
       '<div class="secs">' + dk.S.map(s => esc(s.replace(/^\d+ · /, ""))).join(" · ") + '</div>' +

@@ -309,28 +309,28 @@ except ValidationError as e:
            └─ no ──► fallback / escalate`
 },
 { s:0, q:"How do you manage context-window limitations during long agent executions?",
-  lead:"I treat context as a **budget**: keep the system prompt and recent turns, **summarise or trim** the old ones, and keep **large tool outputs out** of the prompt.",
+  lead:"**Simple answer:** Treat context like a **strict token budget** — stack **static first** (better prompt caching) and **fresh context last** (right next to the user's question).",
   p:[
-    "**Count tokens** (tiktoken) before every call.",
-    "**Sliding window**: keep the last N turns word for word.",
-    "**Running summary**: compress the older turns.",
-    "**Truncate or summarise tool outputs**. Store the full output externally and pass a reference.",
-    "**Retrieve** only the relevant chunks instead of dumping everything.",
-    "For very long tasks, **split into sub-agents**, each with its own clean context."
+    "**1. System prompt (top):** Always stays fixed — maximizes prompt-cache hits.",
+    "**2. Running summary:** Compressed recap of older turns that no longer fit in the window (what the user is trying to accomplish this session).",
+    "**3. Last N messages:** Recent turns kept word for word (e.g., last 3–8 messages) for continuity.",
+    "**4. Retrieved memory (top-k):** External chunks fetched only when needed — sits **second-last** so it stays fresh without busting the cache prefix above.",
+    "**5. Current user input (last):** The exact request to answer right now.",
+    "**Token budget check:** If total tokens exceed budget → summarize oldest turns / trim large tool outputs → re-check before calling the LLM."
   ],
-  f:String.raw`  ┌──────────────────────────────┐
-  │ System prompt    ← always    │
-  │ Running summary  ← old turns │
-  │ Retrieved memory ← top-k     │
-  │ Last N messages  ← verbatim  │
-  │ Current input                │
-  └──────────────┬───────────────┘
-                 ▼
-         tokens > budget?
-          ├── yes ──► summarise oldest
-          │           trim tool output
-          │           └──► re-check
-          └── no ───► call LLM`
+  f:String.raw`  ┌─────────────────────────────────┐
+  │ 1. System prompt    ← always    │
+  │ 2. Running summary  ← old turns │
+  │ 3. Last N messages  ← verbatim  │
+  │ 4. Retrieved memory ← top-k     │
+  │ 5. Current input    ← last      │
+  └────────────────┬────────────────┘
+                   ▼
+           tokens > budget?
+            ├── yes ──► summarise oldest
+            │           trim tool output
+            │           └──► re-check
+            └── no ───► call LLM`
 },
 { s:0, q:"What is the difference between stateless and stateful agent execution?",
   lead:"**Stateless**: every request carries everything it needs and the server remembers nothing. **Stateful**: the agent's progress is **stored and can be resumed**.",

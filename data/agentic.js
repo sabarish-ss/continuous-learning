@@ -333,7 +333,7 @@ except ValidationError as e:
             └── no ───► call LLM`
 },
 { s:0, q:"What is the difference between stateless and stateful agent execution?",
-  lead:"**Stateless**: every request carries everything it needs and the server remembers nothing. **Stateful**: the agent's progress is **stored and can be resumed**.",
+  lead:"**Stateless:** every request carries everything it needs and the server remembers nothing.\n**Stateful:** the agent's progress is **stored and can be resumed**.",
   p:[
     "The LLM itself is **always stateless**. \"Memory\" is just what I resend each time.",
     "**Stateless** scales easily: any instance can serve any request, and the client sends the history.",

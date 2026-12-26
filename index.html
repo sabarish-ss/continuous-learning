@@ -259,41 +259,76 @@ function parseHash() {
 
 let fromHash = false;
 
+const SOURCE_GROUPS = [
+  { key: "sc",   title: "01 · Scaler Content",            color: "#6b8299", bg: "rgba(107,130,153,0.08)", ids: ["sc1","sc2","sc3","sc4","sc5","deepdive"] },
+  { key: "ar",   title: "02 · Aishwarya Ranganayaki (AR)", color: "#6f8f82", bg: "rgba(111,143,130,0.08)", ids: ["evals","patterns","sysdesign","judgment","projects"] },
+  { key: "yt",   title: "03 · YouTube & External",        color: "#58a6ff", bg: "rgba(88,166,255,0.06)",  ids: ["agentic","rag","jev","mcp","llmops","agents","mcp2026","mcp20min","cheaper-model","concepts21"] },
+  { key: "self", title: "04 · My Knowledge Base",         color: "#d29922", bg: "rgba(210,153,34,0.06)",  ids: ["cheatsheet","converse","references"] }
+];
+
+function renderCard(dk, k, grp) {
+  const accent = dk.now ? "#d29922" : grp.color;
+  const tint   = dk.now ? "rgba(210,153,34,0.12)" : grp.bg;
+  const style  = ' style="border-left:' + (dk.now ? '3' : '2') + 'px solid ' + accent + ';background:' + tint + '"';
+  if (dk.url) {
+    return '<div class="card"' + style + '>' +
+      '<h2>' + esc(dk.name) + '</h2>' +
+      '<div class="meta">' + esc(grp.title.replace(/^\d+ · /, "")) + ' · External</div>' +
+      '<div class="modes">' +
+        '<a class="mbtn qa" style="text-decoration:none" href="' + dk.url + '" target="_blank" rel="noopener">' +
+          '<b>Open ↗</b><span>Live guide</span><small>Redirect →</small>' +
+        '</a>' +
+      '</div></div>';
+  }
+  const btn = (m, title, count) => {
+    const pr = progress(dk, m);
+    return '<button class="mbtn ' + m + '" data-k="' + k + '" data-m="' + m + '">' +
+      '<b>' + title + '</b><span>' + count + '</span><small>' + pr.label + '</small>' +
+      '<div class="prog"><div style="width:' + pr.pct + '%"></div></div></button>';
+  };
+  return '<div class="card"' + style + '>' +
+    '<h2>' + esc(dk.name) + '</h2>' +
+    '<div class="meta">' + (dk.G ? dk.G.length + ' lessons · ' : '') + dk.D.length + ' Qs · ' + dk.S.length + ' sec</div>' +
+    '<div class="modes">' +
+      (dk.G ? btn("learn", "Learn", dk.G.length + " L") : '') +
+      btn("qa", "Q&amp;A", dk.D.length + " Q") +
+    '</div></div>';
+}
+
 function home() {
   deck = null;
   localStorage.removeItem("ai60:deck");
   if (!fromHash) setHash("", true);
-  document.title = "AI Engineer — Study";
+  document.title = "AI Engineer — Learning Library";
   document.body.classList.add("home-on");
   document.body.classList.remove("learn-on");
-  $("cards").innerHTML = DECKS.map((dk, k) => {
-    const btn = (m, title, count) => {
-      const pr = progress(dk, m);
-      return '<button class="mbtn ' + m + '" data-k="' + k + '" data-m="' + m + '">' +
-        '<b>' + title + '</b><span>' + count + '</span><small>' + pr.label + '</small>' +
-        '<div class="prog"><div style="width:' + pr.pct + '%"></div></div></button>';
-    };
-    if (dk.url) {
-      return '<div class="card" style="border-left:2px solid #6b8299;background:rgba(107,130,153,0.08)">' +
-        '<h2>' + esc(dk.name) + '</h2>' +
-        '<div class="meta">External guide · scaler-content.github.io</div>' +
-        '<div class="secs">Opens live interactive site</div>' +
-        '<div class="modes">' +
-          '<a class="mbtn qa" style="text-decoration:none" href="' + dk.url + '" target="_blank" rel="noopener">' +
-            '<b>Open Site ↗</b><span>Scaler Content</span><small>Redirect →</small>' +
-          '</a>' +
-        '</div></div>';
-    }
-    return '<div class="card"' + (dk.now ? ' style="border-left:3px solid #d29922;background:rgba(210,153,34,0.08)"' : dk.ar ? ' style="border-left:2px solid #6f8f82;background:rgba(111,143,130,0.08)"' : '') + '>' +
-      '<h2>' + esc(dk.name) + '</h2>' +
-      '<div class="meta">' + (dk.G ? dk.G.length + ' lessons · ' : '') + dk.D.length + ' questions · ' + dk.S.length + ' sections</div>' +
-      '<div class="secs">' + dk.S.map(s => esc(s.replace(/^\d+ · /, ""))).join(" · ") + '</div>' +
-      '<div class="modes">' +
-        (dk.G ? btn("learn", "Learn", dk.G.length + " lessons") : '') +
-        btn("qa", "Q&amp;A", dk.D.length + " questions") +
-      '</div></div>';
+
+  const totalQs = DECKS.reduce((a, d) => a + (d.D ? d.D.length : 0), 0);
+  const totalLs = DECKS.reduce((a, d) => a + (d.G ? d.G.length : 0), 0);
+  const statsBar =
+    '<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:0 0 14px;padding:10px 14px;border:1px solid #30363d;border-radius:10px;background:#161b22;font-size:13px">' +
+      '<span><strong style="font-size:16px">' + DECKS.length + '</strong> topics</span>' +
+      '<span><strong style="font-size:16px">' + SOURCE_GROUPS.length + '</strong> sources</span>' +
+      '<span><strong style="font-size:16px">' + totalLs + '</strong> lessons</span>' +
+      '<span><strong style="font-size:16px">' + totalQs + '</strong> questions</span>' +
+    '</div>';
+
+  const sectionsHtml = SOURCE_GROUPS.map(grp => {
+    const cards = grp.ids
+      .map(id => DECKS.findIndex(d => d.id === id))
+      .filter(k => k >= 0)
+      .map(k => renderCard(DECKS[k], k, grp))
+      .join("");
+    return '<div style="margin:0 0 18px">' +
+      '<div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:' + grp.color + ';margin:0 0 8px;border-bottom:1px solid #21262d;padding-bottom:4px">' + esc(grp.title) + '</div>' +
+      '<div class="cards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px">' + cards + '</div>' +
+    '</div>';
   }).join("");
-  document.querySelectorAll(".mbtn").forEach(b => b.onclick = () => openDeck(+b.dataset.k, b.dataset.m));
+
+  const cardsEl = $("cards");
+  cardsEl.style.display = "block";
+  cardsEl.innerHTML = statsBar + sectionsHtml;
+  document.querySelectorAll(".mbtn[data-k]").forEach(b => b.onclick = () => openDeck(+b.dataset.k, b.dataset.m));
   fitHome();
 }
 

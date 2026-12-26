@@ -12,13 +12,13 @@ const S = [
 const D = [
 /* ───────────── 1. LLM & AGENT EXECUTION ───────────── */
 { s:0, q:"How does an LLM generate a tool call? Explain the complete execution flow from prompt to tool response.",
-  lead:"The model never runs anything. It just predicts a **structured message** saying which tool to call and with what arguments. **My code does the execution.**",
+  lead:"**Simple answer:** The LLM **never runs code**. It just returns a JSON note saying *\"Please call `current_time` with `Asia/Kolkata`.\"* **My app runs the function** and hands the answer back to the model.",
   p:[
-    "I send the user message plus the **tool schemas**: name, description and JSON parameters.",
-    "The model is fine-tuned to return a **tool_call** instead of text when a tool fits the request.",
-    "My runtime **parses** it, **validates** the arguments and runs the actual function.",
-    "I append the result as a **tool message** with the same call ID and call the model again.",
-    "This **loops** until the model replies with plain text. That's the final answer."
+    "**Step 1 — Show the menu:** I send the user's question + `toolConfig` (each tool's name, purpose, and input fields).",
+    "**Step 2 — Model asks:** Instead of replying in English, Bedrock returns `stopReason: \"tool_use\"` with a `toolUse` JSON block (`toolUseId`, `name`, `input`).",
+    "**Step 3 — I run it:** My Python code validates the inputs and runs the actual function or API.",
+    "**Step 4 — Send it back:** I reply with a `toolResult` block carrying the **exact same `toolUseId`** so the model knows which result matches which call.",
+    "**Step 5 — Loop ends:** Once the model has everything it needs, it returns `stopReason: \"end_turn\"` with the final human answer."
   ],
   f:String.raw`  User prompt + tool schemas
              │
@@ -101,13 +101,13 @@ const D = [
 }`
 },
 { s:0, q:"What happens internally when an LLM returns a tool call instead of normal text?",
-  lead:"Internally it's still **next-token prediction**. On **Amazon Bedrock / Strands**, the model emits a structured **`toolUse`** block and sets **`stopReason = \"tool_use\"`** — pausing so **your agent loop** executes the tool.",
+  lead:"**Simple answer:** Under the hood, it's still predicting the next word. Because the model was trained for tool use, **AWS Bedrock** turns that output into a clean **`toolUse` block** and sets **`stopReason: \"tool_use\"`** — pausing so your code can run the tool.",
   p:[
-    "The **`stopReason`** changes from **`end_turn`** (normal answer) to **`tool_use`** (run a tool).",
-    "Each **`toolUse`** block carries 3 fields: **`toolUseId`**, **`name`**, and **`input`** (JSON args).",
-    "Nothing executes on the model side — the model **pauses and hands control back** to Strands / your runtime.",
-    "You return a **`toolResult`** block with the **exact same `toolUseId`** so the model matches each output.",
-    "The model can emit **multiple `toolUse` blocks in one turn** — if independent, run them in parallel."
+    "**`stopReason` flips:** Normal reply = `\"end_turn\"`. Tool request = `\"tool_use\"`.",
+    "**3 key fields inside `toolUse`:** `toolUseId` (unique ticket), `name` (which function), `input` (JSON arguments).",
+    "**Nothing runs on AWS's LLM server:** The model hands control right back to **Strands / your runtime**.",
+    "**Why `toolUseId` matters:** If the model asks for 2 tools at once (Bangalore + New York), you match each `toolResult` back using its exact `toolUseId`.",
+    "**Bonus:** Multiple `toolUse` blocks in one turn = run them **in parallel** to save latency."
   ],
   c:String.raw`# AWS Bedrock Converse response shape (used by Strands Agents)
 resp = {
@@ -150,12 +150,12 @@ if resp["stopReason"] == "tool_use":
   Send back toolResult (same toolUseId) ──► repeat`
 },
 { s:0, q:"How do you implement a tool-calling loop in Python?",
-  lead:"It's a **while loop**: call the model, run any tools it asks for, append the results, repeat. Always with a **hard step limit**.",
+  lead:"**Simple answer:** It's just a **bounded `for` loop** (say `max_steps=8`): call **`bedrock.converse()`**, run any `toolUse` blocks it asks for, append `toolResult`, and repeat until `stopReason != \"tool_use\"`.",
   p:[
-    "A **registry** dict maps each tool `name` to its Python function (in Strands, `@tool` registers it automatically).",
-    "Append the **assistant message first**, then send back **`toolResult`** blocks with the exact same **`toolUseId`**.",
-    "Wrap execution in **try/except** and return `status: \"error\"` inside `toolResult` so the model can **self-correct**.",
-    "**`max_steps`** stops infinite loops. When hit, exit safely and return a partial answer."
+    "**Tool map (`REGISTRY`):** A dictionary mapping tool name → Python function (Strands builds this automatically via `@tool`).",
+    "**Keep history clean:** Always append the **assistant's message first**, then your **`user` message with `toolResult[]`** matching each `toolUseId`.",
+    "**Let the model self-correct:** Wrap tool execution in `try/except`. On error, send back `status: \"error\"` inside `toolResult` instead of crashing.",
+    "**Hard stop (`max_steps`):** Never use `while True` without a cap — if the limit hits, exit cleanly with a safe message."
   ],
   c:String.raw`# Strands-style tool loop on AWS Bedrock Converse
 def run_agent(user_msg, max_steps=8):
@@ -219,13 +219,13 @@ def run_agent(user_msg, max_steps=8):
  └────────────┘ yes`
 },
 { s:0, q:"How do you decide whether an agent should call a tool or answer directly?",
-  lead:"By default on **AWS Bedrock Converse**, `toolConfig.toolChoice` is **`{\"auto\": {}}`** so the model decides — and you **shape that choice** with system prompts, clear `toolSpec` descriptions, and a cheap router when stakes are high.",
+  lead:"**Simple answer:** Let the model decide with **`toolChoice: {\"auto\": {}}`**, guide it with crisp **tool descriptions**, and use **`any`** or **`tool`** only when you *must* force a call.",
   p:[
-    "Rule: call a tool for **fresh, private, or computed** data; answer directly for general knowledge or reasoning.",
-    "Put explicit triggers inside the **system prompt** and **`toolSpec.description`** (e.g., *\"Use `order_lookup` only for a specific order ID.\"*).",
-    "**Bedrock `toolChoice` union options** (pick exactly one): **`{\"auto\": {}}`** (model decides), **`{\"any\": {}}`** (force at least one tool), or **`{\"tool\": {\"name\": \"...\"}}`** (force one specific tool). To forbid tools, omit `toolConfig`.",
-    "For high-stakes or high-volume flows, put a **cheap router/classifier** in front of the agent.",
-    "Measure it with **evals**: track unnecessary tool calls and missed tool calls."
+    "**Golden rule:** Call a tool for **live, private, or calculated** data (orders, weather, SQL). Answer directly for general knowledge.",
+    "**Descriptions do the heavy lifting:** Tell the model *when* to use a tool (e.g., *\"Use `order_lookup` only when an order ID is given.\"*).",
+    "**3 `toolChoice` modes on Bedrock:** `auto` (model picks) · `any` (must call ≥1 tool) · `tool` (always force *one exact* tool). Omit `toolConfig` to forbid tools.",
+    "**High-stakes flows:** Put a cheap router/classifier in front so bad guesses never trigger expensive tools.",
+    "**Prove it with evals:** Measure both unnecessary calls (cost/latency) and missed calls (wrong answers)."
   ],
   c:String.raw`# AWS Bedrock Converse toolConfig.toolChoice (UNION type — pick ONE)
 tool_config = {

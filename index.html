@@ -192,7 +192,7 @@ const DECKS = [
   { id: "sc3", name: "03 · Agents That Remember · SC",       url: "https://scaler-content.github.io/Agents-that-remember/", S: ["Scaler Content"], D: [] },
   { id: "sc4", name: "04 · How Agents Talk · SC",            url: "https://scaler-content.github.io/How-agents-talk/", S: ["Scaler Content"], D: [] },
   { id: "sc5", name: "05 · Shipping Agents to Prod · SC",    url: "https://scaler-content.github.io/shipping-agents-to-production/", S: ["Scaler Content"], D: [] },
-  { id: "agentic",   name: "Agentic AI Engineering",      S: S,  D: D  },
+  { id: "agentic",   name: "02 · Agentic AI Engineering (NOW)", now: true, S: S,  D: D  },
   { id: "evals",     name: "AI Evals · AR",                    ar: true, S: S2, D: D2, G: G2 },
   { id: "patterns",  name: "AI Agent Design Patterns · AR",    ar: true, S: S3, D: D3, G: G3 },
   { id: "sysdesign", name: "AI System Design (5 Layers) · AR", ar: true, S: S4, D: D4, G: G4 },
@@ -284,7 +284,7 @@ function home() {
           '</a>' +
         '</div></div>';
     }
-    return '<div class="card"' + (dk.ar ? ' style="border-left:2px solid #6f8f82;background:rgba(111,143,130,0.08)"' : '') + '>' +
+    return '<div class="card"' + (dk.now ? ' style="border-left:3px solid #d29922;background:rgba(210,153,34,0.08)"' : dk.ar ? ' style="border-left:2px solid #6f8f82;background:rgba(111,143,130,0.08)"' : '') + '>' +
       '<h2>' + esc(dk.name) + '</h2>' +
       '<div class="meta">' + (dk.G ? dk.G.length + ' lessons · ' : '') + dk.D.length + ' questions · ' + dk.S.length + ' sections</div>' +
       '<div class="secs">' + dk.S.map(s => esc(s.replace(/^\d+ · /, ""))).join(" · ") + '</div>' +

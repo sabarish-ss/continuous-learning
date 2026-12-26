@@ -187,11 +187,11 @@
 <script src="./data/concepts21.js"></script>
 <script>
 const DECKS = [
-  { id: "sc1", name: "01 · Your First AI Agent · .sc",        url: "https://scaler-content.github.io/your-first-agent/", S: ["Scaler Content"], D: [] },
-  { id: "sc2", name: "02 · Giving Agents Tools · .sc",        url: "https://scaler-content.github.io/giving-agents-tools/", S: ["Scaler Content"], D: [] },
-  { id: "sc3", name: "03 · Agents That Remember · .sc",       url: "https://scaler-content.github.io/Agents-that-remember/", S: ["Scaler Content"], D: [] },
-  { id: "sc4", name: "04 · How Agents Talk · .sc",            url: "https://scaler-content.github.io/How-agents-talk/", S: ["Scaler Content"], D: [] },
-  { id: "sc5", name: "05 · Shipping Agents to Prod · .sc",    url: "https://scaler-content.github.io/shipping-agents-to-production/", S: ["Scaler Content"], D: [] },
+  { id: "sc1", name: "01 · Your First AI Agent · 🎓 SC",        url: "https://scaler-content.github.io/your-first-agent/", S: ["Scaler Content"], D: [] },
+  { id: "sc2", name: "02 · Giving Agents Tools · 🎓 SC",        url: "https://scaler-content.github.io/giving-agents-tools/", S: ["Scaler Content"], D: [] },
+  { id: "sc3", name: "03 · Agents That Remember · 🎓 SC",       url: "https://scaler-content.github.io/Agents-that-remember/", S: ["Scaler Content"], D: [] },
+  { id: "sc4", name: "04 · How Agents Talk · 🎓 SC",            url: "https://scaler-content.github.io/How-agents-talk/", S: ["Scaler Content"], D: [] },
+  { id: "sc5", name: "05 · Shipping Agents to Prod · 🎓 SC",    url: "https://scaler-content.github.io/shipping-agents-to-production/", S: ["Scaler Content"], D: [] },
   { id: "agentic",   name: "Agentic AI Engineering",      S: S,  D: D  },
   { id: "evals",     name: "AI Evals",                    S: S2, D: D2, G: G2 },
   { id: "patterns",  name: "AI Agent Design Patterns",    S: S3, D: D3, G: G3 },
@@ -273,7 +273,7 @@ function home() {
         '<div class="prog"><div style="width:' + pr.pct + '%"></div></div></button>';
     };
     if (dk.url) {
-      return '<div class="card">' +
+      return '<div class="card" style="border-left:4px solid #3b82f6">' +
         '<h2>' + esc(dk.name) + '</h2>' +
         '<div class="meta">External guide · scaler-content.github.io</div>' +
         '<div class="secs">Opens live interactive site</div>' +

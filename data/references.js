@@ -1,6 +1,7 @@
 /* ═════════════════════ DECK 15: REFERENCES ═════════════════════ */
 const S15 = [
-  "Scaler Content · Agentic AI Series (01–05)"
+  "1 · Scaler Content · Agentic AI Series (01–05)",
+  "2 · Fast-Track Learning Order (Full Table)"
 ];
 
 const D15 = [
@@ -48,5 +49,36 @@ const D15 = [
   ],
   f:String.raw`  05 ──► Shipping Agents to Production
          https://scaler-content.github.io/shipping-agents-to-production/`
+},
+{ s:1, q:"Fast-Track Learning Order (All Tiles + Scaler 01–05)",
+  lead:"Follow this **exact order** from top to bottom: **Block 1 (Core)** → **Block 2 (RAG & Protocols)** → **Block 3 (Measure, Ship & Speak)**.",
+  p:[
+    "**Block 1 — Core Mental Models:** `01` Scaler 01 → `02` `#agentic` → `03` `#sysdesign` → `04` `#patterns` → `05` Scaler 02.",
+    "**Block 2 — Retrieval, Memory & Protocols:** `06` `#rag` → `07` Scaler 03 → `08` `#mcp2026` → `09` Scaler 04 → `10` `#mcp`.",
+    "**Block 3 — Measure, Ship & Speak:** `11` `#evals` → `12` `#llmops` → `13` Scaler 05 → `14` `#judgment` → `15` `#jev` → `16` `#projects` → `17` `#agents` → `18` `#cheatsheet` → `19` `#converse`."
+  ],
+  f:String.raw`  #  | BLOCK   | TILE / LINK        | WHAT YOU LEARN
+  ───┼─────────┼────────────────────┼─────────────────────────────────────────
+  01 | Core    | Scaler 01          | your-first-agent (agent loop basics)
+  02 | Core    | #agentic           | Tools, loops, memory, error handling
+  03 | Core    | #sysdesign         | 5-layer AI system architecture
+  04 | Core    | #patterns          | Workflows vs agents vs multi-agent
+  05 | Core    | Scaler 02          | giving-agents-tools (function calling)
+  ───┼─────────┼────────────────────┼─────────────────────────────────────────
+  06 | Connect | #rag               | Chunking, hybrid search, RRF, rerank
+  07 | Connect | Scaler 03          | Agents-that-remember (memory & state)
+  08 | Connect | #mcp2026           | Stateless MCP, MRTR, Tasks, EMA auth
+  09 | Connect | Scaler 04          | How-agents-talk (protocols & comms)
+  10 | Connect | #mcp               | Deeper MCP protocol & older context
+  ───┼─────────┼────────────────────┼─────────────────────────────────────────
+  11 | Ship    | #evals             | Model vs product evals, datasets, CI
+  12 | Ship    | #llmops            | Tracing, monitoring, cost, latency
+  13 | Ship    | Scaler 05          | shipping-agents-to-production
+  14 | Ship    | #judgment          | Engineering tradeoffs & scoping
+  15 | Ship    | #jev               | System-1 fast routing & guardrails
+  16 | Ship    | #projects          | End-to-end applied AI builds
+  17 | Ship    | #agents            | AWS · Strands multi-agent patterns
+  18 | Speak   | #cheatsheet        | 30 plain-English recall questions
+  19 | Speak   | #converse          | Spoken intro & project walkthroughs`
 }
 ];

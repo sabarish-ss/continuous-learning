@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep Dive — RAG Quick Reference</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(13, 17, 23, 0.94);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  header a { color: var(--accent); text-decoration: none; font-size: 14px; font-weight: 600; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 18px 60px; }
+  h1 { margin: 0 0 14px; font-size: 24px; }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 20px;
+  }
+  img {
+    width: 100%; height: auto; display: block;
+    border-radius: 10px; border: 1px solid var(--border);
+  }
+  table {
+    width: 100%; border-collapse: collapse; margin-top: 8px;
+    font-size: 14px;
+  }
+  th, td {
+    text-align: left; padding: 10px 12px;
+    border-bottom: 1px solid var(--border); vertical-align: top;
+  }
+  th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+  code {
+    background: #0b0f14; border: 1px solid #21262d;
+    padding: 1px 5px; border-radius: 5px; font-size: 12.5px; color: #c9d1d9;
+  }
+  .phase { color: var(--accent); font-weight: 700; }
+</style>
+</head>
+<body>
+<header>
+  <strong>📁 Deep Dive · Quick Reference</strong>
+  <a href="../index.html">← All Guides</a>
+</header>
+<main>
+  <h1>7-Step RAG Pipeline — Quick Reference</h1>
+  <div class="panel">
+    <img src="../images/rag/01-seven-step-rag-pipeline.png" alt="Seven steps, two phases RAG pipeline diagram">
+  </div>
+  <div class="panel">
+    <table>
+      <thead>
+        <tr>
+          <th>Step</th>
+          <th>Phase</th>
+          <th>Python Libraries / Modules</th>
+          <th>Common Models / Providers</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1 · Load</strong></td>
+          <td class="phase">Ingest</td>
+          <td><code>pymupdf</code> (<code>fitz</code>), <code>pypdf</code>, <code>pdfplumber</code>, <code>unstructured</code>, <code>docling</code>, <code>python-docx</code>, <code>beautifulsoup4</code>, <code>trafilatura</code>, <code>psycopg</code></td>
+          <td>PDFs, HTML/wikis, Word/PPTX, Markdown, SQL/database rows</td>
+        </tr>
+        <tr>
+          <td><strong>2 · Chunk</strong></td>
+          <td class="phase">Ingest</td>
+          <td><code>langchain-text-splitters</code> (<code>RecursiveCharacterTextSplitter</code>), <code>llama-index</code> (<code>SentenceSplitter</code>), <code>chonkie</code>, <code>tiktoken</code></td>
+          <td>Fixed-size + overlap, recursive, semantic, markdown/header-aware</td>
+        </tr>
+        <tr>
+          <td><strong>3 · Embed</strong></td>
+          <td class="phase">Ingest</td>
+          <td><code>openai</code>, <code>google-genai</code>, <code>sentence-transformers</code>, <code>boto3</code> (Bedrock), <code>cohere</code>, <code>voyageai</code></td>
+          <td><code>text-embedding-3-small</code> / <code>-large</code>, <code>gemini-embedding-001</code>, <code>amazon.titan-embed-text-v2:0</code>, <code>bge-large-en-v1.5</code>, <code>e5-large-v2</code>, <code>cohere embed-v3</code>, <code>voyage-3</code></td>
+        </tr>
+        <tr>
+          <td><strong>4 · Store</strong></td>
+          <td class="phase">Ingest</td>
+          <td><code>opensearch-py</code>, <code>pgvector</code>, <code>qdrant-client</code>, <code>chromadb</code>, <code>pinecone</code>, <code>weaviate-client</code>, <code>faiss-cpu</code></td>
+          <td><strong>Amazon OpenSearch Service</strong>, PostgreSQL + pgvector, Qdrant, Pinecone, Weaviate, Chroma, Milvus, FAISS</td>
+        </tr>
+        <tr>
+          <td><strong>5 · Retrieve</strong></td>
+          <td class="phase">Query</td>
+          <td>Same embedding client + vector DB client, <code>rank-bm25</code> (keyword), RRF fusion</td>
+          <td>Cosine / dot-product / HNSW, Hybrid Search (BM25 + dense + RRF)</td>
+        </tr>
+        <tr>
+          <td><strong>6 · Filter &amp; Rerank</strong></td>
+          <td class="phase">Query (Optional)</td>
+          <td><code>cohere</code>, <code>sentence-transformers</code> (<code>CrossEncoder</code>), <code>flashrank</code>, metadata filters</td>
+          <td><code>rerank-v3.5</code> (Cohere), <code>bge-reranker-large</code>, <code>ms-marco-MiniLM-L-6-v2</code>, Jina Reranker</td>
+        </tr>
+        <tr>
+          <td><strong>7 · Generate</strong></td>
+          <td class="phase">Query</td>
+          <td><code>openai</code>, <code>anthropic</code>, <code>google-genai</code>, <code>boto3</code> (Bedrock), <code>litellm</code>, <code>pydantic-ai</code></td>
+          <td>GPT-4o / GPT-4.1, Claude Sonnet / Opus, Gemini 2.5 Pro / Flash, Amazon Nova / Llama 3 on Bedrock</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

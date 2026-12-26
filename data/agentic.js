@@ -138,56 +138,71 @@ if resp["stopReason"] == "tool_use":
 { s:0, q:"How do you implement a tool-calling loop in Python?",
   lead:"It's a **while loop**: call the model, run any tools it asks for, append the results, repeat. Always with a **hard step limit**.",
   p:[
-    "A **registry** dict maps the tool name to the Python function.",
-    "Append the **assistant message first**, then each tool result with its `tool_call_id`.",
-    "Wrap execution in **try/except** and return the error as the tool result so the model can **self-correct**.",
-    "**max_steps** stops infinite loops. When it's hit, return a partial answer, not a crash."
+    "A **registry** dict maps each tool `name` to its Python function (in Strands, `@tool` registers it automatically).",
+    "Append the **assistant message first**, then send back **`toolResult`** blocks with the exact same **`toolUseId`**.",
+    "Wrap execution in **try/except** and return `status: \"error\"` inside `toolResult` so the model can **self-correct**.",
+    "**`max_steps`** stops infinite loops. When hit, exit safely and return a partial answer."
   ],
-  c:String.raw`def run_agent(user_msg, max_steps=8):
-    msgs = [{"role": "system", "content": SYSTEM},
-            {"role": "user", "content": user_msg}]
+  c:String.raw`# Strands-style tool loop on AWS Bedrock Converse
+def run_agent(user_msg, max_steps=8):
+    msgs = [{"role": "user", "content": [{"text": user_msg}]}]
 
     for _ in range(max_steps):
-        resp = client.chat.completions.create(
-            model="gpt-4o", messages=msgs, tools=TOOLS)
-        msg = resp.choices[0].message
+        resp = bedrock.converse(
+            modelId="anthropic.claude-sonnet-4-5-v1:0",
+            system=[{"text": SYSTEM}],
+            messages=msgs,
+            toolConfig={"tools": TOOL_SPECS},
+        )
+        msg = resp["output"]["message"]
         msgs.append(msg)
 
-        if not msg.tool_calls:
-            return msg.content            # done
+        if resp["stopReason"] != "tool_use":      # "end_turn" = done
+            return msg["content"][0]["text"]
 
-        for tc in msg.tool_calls:
+        results = []
+        for block in msg["content"]:
+            if "toolUse" not in block:
+                continue
+            tu = block["toolUse"]                 # toolUseId, name, input
             try:
-                args = json.loads(tc.function.arguments)
-                result = REGISTRY[tc.function.name](**args)
+                out = REGISTRY[tu["name"]](**tu["input"])
+                results.append({"toolResult": {
+                    "toolUseId": tu["toolUseId"],
+                    "status": "success",
+                    "content": [{"json": out}],
+                }})
             except Exception as e:
-                result = {"error": str(e)}
-            msgs.append({"role": "tool",
-                         "tool_call_id": tc.id,
-                         "content": json.dumps(result)})
+                results.append({"toolResult": {
+                    "toolUseId": tu["toolUseId"],
+                    "status": "error",
+                    "content": [{"text": str(e)}],
+                }})
+        msgs.append({"role": "user", "content": results})
 
     return "Stopped: step limit reached"`,
   f:String.raw`        ┌──────────┐
         │  START   │
         └────┬─────┘
              ▼
-     ┌───────────────┐
- ┌──►│  Call LLM     │
- │   └───────┬───────┘
- │           ▼
- │    tool_calls? ── no ──► return text
- │           │
- │           ▼ yes
- │   ┌───────────────┐
- │   │ Run each tool │
- │   │ (try/except)  │
- │   └───────┬───────┘
- │           ▼
- │   Append results
- │           │
- │    step < max? ── no ──► stop safely
- │           │
- └───────────┘ yes`
+     ┌────────────────────┐
+ ┌──►│ bedrock.converse() │
+ │   └────────┬───────────┘
+ │            ▼
+ │   stopReason == "tool_use"?
+ │     ├── no ("end_turn") ──► return text
+ │     │
+ │     ▼ yes
+ │   ┌────────────────────┐
+ │   │ Run each toolUse   │
+ │   │ (try/except)       │
+ │   └────────┬───────────┘
+ │            ▼
+ │   Send toolResult[] (same toolUseId)
+ │            │
+ │     step < max_steps? ── no ──► stop safely
+ │            │
+ └────────────┘ yes`
 },
 { s:0, q:"How do you decide whether an agent should call a tool or answer directly?",
   lead:"Mostly the model decides with `tool_choice=\"auto\"`, but I **shape that decision** through the system prompt, tool descriptions and, where needed, a **router**.",

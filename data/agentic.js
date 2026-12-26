@@ -42,54 +42,68 @@ const D = [
              ▼                      │
   Append tool result ───────────────┘
   (role: tool, tool_call_id)`,
-  c:String.raw`// 1. TOOLS LIST (sent on every call so the LLM knows its menu)
+  c:String.raw`// 1. toolConfig (sent on every call so the LLM knows its menu)
 {
-  "tools": [
-    {
-      "name": "current_time",
-      "description": "Get current time for a timezone",
-      "input_schema": {
-        "type": "object",
-        "properties": { "timezone": { "type": "string" } },
-        "required": ["timezone"]
+  "toolConfig": {
+    "tools": [
+      {
+        "toolSpec": {
+          "name": "current_time",
+          "description": "Get current time for a timezone",
+          "inputSchema": {
+            "json": {
+              "type": "object",
+              "properties": { "timezone": { "type": "string" } },
+              "required": ["timezone"]
+            }
+          }
+        }
       }
-    }
-  ]
+    ]
+  }
 }
 
 // 2. USER PROMPT
-{ "role": "user", "content": "What time is it in Bangalore and New York?" }
+{ "role": "user", "content": [{ "text": "What time is it in Bangalore and New York?" }] }
 
-// 3. LLM RETURNS stop_reason = "tool_use" (model asks; my code executes!)
+// 3. BEDROCK RETURNS stopReason = "tool_use" (model asks; my code executes!)
 {
-  "role": "assistant",
-  "stop_reason": "tool_use",
-  "content": [
-    { "type": "tool_use", "id": "call_1", "name": "current_time", "input": { "timezone": "Asia/Kolkata" } },
-    { "type": "tool_use", "id": "call_2", "name": "current_time", "input": { "timezone": "America/New_York" } }
-  ]
+  "stopReason": "tool_use",
+  "output": {
+    "message": {
+      "role": "assistant",
+      "content": [
+        { "toolUse": { "toolUseId": "tooluse_01", "name": "current_time", "input": { "timezone": "Asia/Kolkata" } } },
+        { "toolUse": { "toolUseId": "tooluse_02", "name": "current_time", "input": { "timezone": "America/New_York" } } }
+      ]
+    }
+  }
 }
 
-// 4. MY RUNTIME EXECUTES & SENDS BACK TOOL RESULTS (matching exact IDs)
+// 4. MY RUNTIME EXECUTES & SENDS BACK toolResult (matching exact toolUseId)
 {
   "role": "user",
   "content": [
-    { "type": "tool_result", "tool_use_id": "call_1", "content": "26 Dec 2026 09:50 PM IST" },
-    { "type": "tool_result", "tool_use_id": "call_2", "content": "26 Dec 2026 11:20 AM EST" }
+    { "toolResult": { "toolUseId": "tooluse_01", "status": "success", "content": [{ "text": "26 Dec 2026 09:50 PM IST" }] } },
+    { "toolResult": { "toolUseId": "tooluse_02", "status": "success", "content": [{ "text": "26 Dec 2026 11:20 AM EST" }] } }
   ]
 }
 
-// 5. LLM RETURNS stop_reason = "end_turn" (loop exits!)
+// 5. BEDROCK RETURNS stopReason = "end_turn" (loop exits!)
 {
-  "role": "assistant",
-  "stop_reason": "end_turn",
-  "content": "It is 9:50 PM IST in Bangalore and 11:20 AM EST in New York."
+  "stopReason": "end_turn",
+  "output": {
+    "message": {
+      "role": "assistant",
+      "content": [{ "text": "It is 9:50 PM IST in Bangalore and 11:20 AM EST in New York." }]
+    }
+  }
 }`
 },
 { s:0, q:"What happens internally when an LLM returns a tool call instead of normal text?",
-  lead:"Internally it's still **next-token prediction**. On **Amazon Bedrock / Strands**, the model emits a structured **`toolUse`** block and sets **`stop_reason = \"tool_use\"`** — pausing so **your agent loop** executes the tool.",
+  lead:"Internally it's still **next-token prediction**. On **Amazon Bedrock / Strands**, the model emits a structured **`toolUse`** block and sets **`stopReason = \"tool_use\"`** — pausing so **your agent loop** executes the tool.",
   p:[
-    "The **`stop_reason`** changes from **`end_turn`** (normal answer) to **`tool_use`** (run a tool).",
+    "The **`stopReason`** changes from **`end_turn`** (normal answer) to **`tool_use`** (run a tool).",
     "Each **`toolUse`** block carries 3 fields: **`toolUseId`**, **`name`**, and **`input`** (JSON args).",
     "Nothing executes on the model side — the model **pauses and hands control back** to Strands / your runtime.",
     "You return a **`toolResult`** block with the **exact same `toolUseId`** so the model matches each output.",
@@ -114,7 +128,7 @@ resp = {
   }
 }
 
-# Strands loop checks stop_reason automatically:
+# Strands loop checks stopReason automatically:
 if resp["stopReason"] == "tool_use":
     for block in resp["output"]["message"]["content"]:
         if "toolUse" in block:
@@ -123,7 +137,7 @@ if resp["stopReason"] == "tool_use":
   f:String.raw`  Model generates next tokens (Bedrock)
                 │
                 ▼
-      stop_reason == "tool_use"?
+      stopReason == "tool_use"?
        ├── no ("end_turn") ──► Final answer to user
        │
        ▼ yes ("tool_use")
@@ -205,31 +219,56 @@ def run_agent(user_msg, max_steps=8):
  └────────────┘ yes`
 },
 { s:0, q:"How do you decide whether an agent should call a tool or answer directly?",
-  lead:"Mostly the model decides with `tool_choice=\"auto\"`, but I **shape that decision** through the system prompt, tool descriptions and, where needed, a **router**.",
+  lead:"By default on **AWS Bedrock Converse**, `toolConfig.toolChoice` is **`{\"auto\": {}}`** so the model decides — and you **shape that choice** with system prompts, clear `toolSpec` descriptions, and a cheap router when stakes are high.",
   p:[
-    "Rule: use a tool when the answer needs **fresh, private or computed** data. Answer directly for general knowledge or reasoning.",
-    "I put this **explicitly in the system prompt**, for example: \"Use order_lookup only for questions about a specific order.\"",
-    "**tool_choice** gives control: `auto`, `required`, `none`, or force one specific tool.",
-    "For high-stakes flows, I add a **cheap classifier step** before the agent.",
-    "I check it with **evals**: count unnecessary calls and missed calls."
+    "Rule: call a tool for **fresh, private, or computed** data; answer directly for general knowledge or reasoning.",
+    "Put explicit triggers inside the **system prompt** and **`toolSpec.description`** (e.g., *\"Use `order_lookup` only for a specific order ID.\"*).",
+    "**Bedrock `toolChoice` union options** (pick exactly one): **`{\"auto\": {}}`** (model decides), **`{\"any\": {}}`** (force at least one tool), or **`{\"tool\": {\"name\": \"...\"}}`** (force one specific tool). To forbid tools, omit `toolConfig`.",
+    "For high-stakes or high-volume flows, put a **cheap router/classifier** in front of the agent.",
+    "Measure it with **evals**: track unnecessary tool calls and missed tool calls."
   ],
+  c:String.raw`# AWS Bedrock Converse toolConfig.toolChoice (UNION type — pick ONE)
+tool_config = {
+    "tools": [
+        {
+            "toolSpec": {
+                "name": "order_lookup",
+                "description": "Fetch status for a specific order ID",
+                "inputSchema": {
+                    "json": {
+                        "type": "object",
+                        "properties": { "order_id": { "type": "string" } },
+                        "required": ["order_id"]
+                    }
+                }
+            }
+        }
+    ],
+    "toolChoice": {"auto": {}}                  # default: model decides
+    # "toolChoice": {"any": {}}                 # force >= 1 tool call
+    # "toolChoice": {"tool": {"name": "order_lookup"}}  # force specific tool
+}`,
   f:String.raw`        User query
             │
             ▼
-  ┌─────────────────────┐
-  │ Needs fresh, private│
-  │ or computed data?   │
-  └──────────┬──────────┘
-       ┌─────┴─────┐
-       ▼           ▼
-      YES          NO
-       │           │
-       ▼           ▼
-   Call tool   Answer directly
-       │
-       ▼
-   Ground answer
-   in tool result`
+  ┌─────────────────────────┐
+  │ Needs fresh, private,   │
+  │ or computed data?       │
+  └────────────┬────────────┘
+         ┌─────┴─────┐
+         ▼           ▼
+        YES          NO
+         │           │
+         ▼           ▼
+  toolUse requested  end_turn (direct)
+  (toolChoice: auto  (or omit toolConfig)
+   / any / tool)
+         │
+         ▼
+  Execute tool ──► toolResult
+         │
+         ▼
+  Ground answer in result`
 },
 { s:0, q:"How do you handle malformed JSON or invalid arguments returned by an LLM?",
   lead:"I don't trust the output. I **parse, validate with Pydantic**, and if it fails I **send the error back** so the model can fix it, with a retry limit.",

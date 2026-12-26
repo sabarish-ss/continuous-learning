@@ -9,7 +9,7 @@ const S14 = [
 
 const G14 = [
 { s:0, q:"What is MCP in plain English?",
-  lead:"Think of **MCP (Model Context Protocol)** like a **USB-C port for AI**. Before USB-C, every phone needed a different charger. Before MCP, every AI app needed custom glue code to talk to Gmail, GitHub, Slack, or your database.",
+  lead:"Think of **MCP (Model Context Protocol)** like a **USB-C port for AI**. Before USB-C, every phone needed a different charger. Before MCP, every AI app needed custom glue code to talk to Gmail, GitHub, Slack, or your database. Full single-scroll guide: https://sabarish-ss.github.io/continuous-learning/mcp-2026-guide.html",
   p:[
     "**One standard plug:** An AI app speaks MCP once, and it can talk to *any* MCP server.",
     "**Who built it:** Anthropic launched it in late 2024. OpenAI and Google joined in mid 2025.",

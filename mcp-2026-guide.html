@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCP 2026 — Deep-Dive Connected Guide</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --green: #2dba4e;
+    --code-bg: #0b0f14;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(13, 17, 23, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  header a {
+    color: var(--accent); text-decoration: none; font-size: 14px; font-weight: 600;
+  }
+  header .title { font-weight: 700; font-size: 15px; color: var(--text); }
+  main { max-width: 900px; margin: 0 auto; padding: 28px 20px 80px; }
+  .hero {
+    background: linear-gradient(135deg, #0f1b2d, #161b22);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px 24px;
+    margin-bottom: 28px;
+  }
+  .hero h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.2; }
+  .hero p { margin: 0; color: var(--muted); }
+  nav.toc {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px;
+  }
+  nav.toc a {
+    font-size: 12.5px; color: var(--text); text-decoration: none;
+    background: #21262d; border: 1px solid var(--border);
+    padding: 5px 10px; border-radius: 999px;
+  }
+  nav.toc a:hover { border-color: var(--accent); color: var(--accent); }
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  section .ch {
+    font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--green); font-weight: 700; margin-bottom: 6px;
+  }
+  section h2 { margin: 0 0 12px; font-size: 22px; }
+  .lead {
+    font-size: 16.5px; color: #f0f6fc;
+    border-left: 3px solid var(--accent);
+    padding-left: 14px; margin: 0 0 14px;
+  }
+  ul { padding-left: 20px; margin: 0 0 14px; }
+  li { margin-bottom: 6px; }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font: 13.5px/1.45 "JetBrains Mono", Consolas, monospace;
+    color: #c9d1d9;
+    margin: 14px 0;
+  }
+  figure { margin: 16px 0 0; }
+  figure img {
+    width: 100%; height: auto; display: block;
+    border-radius: 10px; border: 1px solid var(--border);
+  }
+  figcaption {
+    font-size: 13px; color: var(--muted); margin-top: 6px;
+  }
+  .next-link {
+    display: inline-block; margin-top: 12px;
+    font-size: 13px; color: var(--accent); text-decoration: none;
+  }
+  footer {
+    text-align: center; color: var(--muted); font-size: 13px; padding: 24px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <span class="title">MCP 2026 — Connected Deep-Dive Guide</span>
+  <div>
+    <a href="./index.html#mcp2026">← Flashcards (#mcp2026)</a>
+    &nbsp;·&nbsp;
+    <a href="./index.html#references">References</a>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>How MCP Works in 2026 (One Scroll, Zero Jargon)</h1>
+    <p>Plain-English walkthrough combining the 19-min video, all 12 full verified blue diagrams, and the <strong>2026-07-28 MCP spec</strong> (stateless core, MRTR, Tasks, EMA, CIMD, Extensions &amp; Caching).</p>
+    <nav class="toc">
+      <a href="#ch1">1 · Why MCP</a>
+      <a href="#ch2">2 · MCP vs API</a>
+      <a href="#ch3">3 · Host/Client/Server</a>
+      <a href="#ch4">4 · Old 2025 Lifecycle</a>
+      <a href="#ch5">5 · API / MCP / Skill / Plugin</a>
+      <a href="#ch6">6 · Stateless (2026)</a>
+      <a href="#ch7">7 · MRTR</a>
+      <a href="#ch8">8 · MCP Tasks</a>
+      <a href="#ch9">9 · Security &amp; EMA</a>
+      <a href="#ch10">10 · Extensions, Apps &amp; Cache</a>
+    </nav>
+  </div>
+
+  <section id="ch1">
+    <div class="ch">Chapter 01 · 00:00–01:50</div>
+    <h2>What MCP Is (the USB-C Plug for AI)</h2>
+    <p class="lead">Before USB-C, every phone needed its own charger. Before <strong>MCP (Model Context Protocol)</strong>, every AI app needed custom glue code to talk to Gmail, GitHub, Slack, or your database.</p>
+    <ul>
+      <li><strong>Open standard:</strong> Anthropic launched MCP in late 2024; OpenAI &amp; Google joined in mid 2025.</li>
+      <li><strong>Why 2026 exploded:</strong> ChatGPT MCP calls jumped <strong>98x</strong> (Jan–Aug 2026), and companies reported <strong>500%+</strong> usage growth.</li>
+      <li><strong>Simple rule:</strong> Chatting only? No MCP needed. Want AI to <em>do real work</em> in external apps? Use MCP.</li>
+    </ul>
+    <pre>  BEFORE MCP (custom glue everywhere)    WITH MCP (one standard plug)
+  ───────────────────────────────────    ────────────────────────────
+  App A ── custom code ──► Gmail         App A ─┐
+  App B ── custom code ──► Gmail                ├──► MCP ──► Gmail
+  App C ── custom code ──► GitHub        App B ─┤        ──► GitHub
+  (every team rebuilds the bridge)       App C ─┘        ──► Slack</pre>
+    <figure>
+      <img src="./images/mcp/01-mcp-2026-agenda.jpg" alt="MCP 2026 video agenda">
+      <figcaption>The 4-part roadmap: what MCP is, how it works under the hood, vs APIs/Skills/Plugins, and what changed in 2026.</figcaption>
+    </figure>
+    <figure>
+      <img src="./images/mcp/02-mcp-open-standard.jpg" alt="Model Context Protocol open standard">
+      <figcaption>MCP is an open standard giving AI applications a consistent way to connect with external tools and data.</figcaption>
+    </figure>
+  </section>
+
+  <section id="ch2">
+    <div class="ch">Chapter 02 · 01:50–04:57</div>
+    <h2>Why AI Agents Need MCP Alongside APIs</h2>
+    <p class="lead"><strong>APIs</strong> are built for human developers who read docs and write deterministic code. <strong>AI models</strong> need a clear, standardized <strong>menu</strong> of actions, input fields, and auth.</p>
+    <ul>
+      <li><strong>API = kitchen:</strong> Gmail's API actually sends the email.</li>
+      <li><strong>MCP = printed menu:</strong> Tells the AI <em>"Here is <code>send_email</code>. It needs <code>to</code>, <code>subject</code>, and <code>body</code>."</em></li>
+      <li><strong>Shared auth plumbing:</strong> Standardizes OAuth tokens, API keys, and permissions so every team stops reinventing auth.</li>
+      <li>MCP <strong>does NOT replace APIs</strong> — it sits on top of them.</li>
+    </ul>
+    <pre>  You: "Email everyone coming tomorrow"
+            │
+            ▼
+       [ AI Agent ]   (natural language → picks right tool)
+            │
+            ▼
+       [ MCP Layer ]  (standard menu, schemas &amp; auth bridge)
+            │
+            ▼
+       [ Gmail API ]  (actually executes the request)</pre>
+    <figure>
+      <img src="./images/mcp/04-security-auth-bridge.jpg" alt="Security and authorization bridge in MCP">
+      <figcaption>MCP standardizes how credentials, OAuth, and permissions connect into the agent.</figcaption>
+    </figure>
+  </section>
+
+  <section id="ch3">
+    <div class="ch">Chapter 03 · 04:57–07:24</div>
+    <h2>Architecture: Host, MCP Client, and MCP Server</h2>
+    <p class="lead">Think of a restaurant: the <strong>Host</strong> is the app you sit in, the <strong>MCP Client</strong> is the waiter inside the app carrying orders, and the <strong>MCP Server</strong> is the kitchen counter talking to Gmail.</p>
+    <ul>
+      <li><strong>Host:</strong> Codex, Claude Code, Cursor, ChatGPT — owns the LLM, context, and permissions.</li>
+      <li><strong>MCP Client:</strong> Connector module <em>inside</em> the host that speaks MCP.</li>
+      <li><strong>MCP Server:</strong> Wraps an external tool and translates standard MCP requests into real API calls.</li>
+      <li><strong>Two-hop reply:</strong> Gmail API → MCP Server → MCP Client → Host.</li>
+    </ul>
+    <pre>  ┌────────────── HOST (e.g. Codex / Cursor) ──────────────┐
+  │   [ AI Model ]  ◄──────►  [ MCP Client ]               │
+  │   (decides tool)          (handles MCP wire)           │
+  └────────────────────────────────┬───────────────────────┘
+                                   │  standard MCP call
+                                   ▼
+                        [ Gmail MCP Server ]
+                                   │  normal HTTPS API call
+                                   ▼
+                            [ Gmail API ]</pre>
+    <figure>
+      <img src="./images/mcp/05-mcp-architecture-map.jpg" alt="MCP architecture overview map">
+      <figcaption>Mental map connecting Architecture, the Email example, and Lifecycle.</figcaption>
+    </figure>
+  </section>
+
+  <section id="ch4">
+    <div class="ch">Chapter 04 · 07:24–08:49</div>
+    <h2>The Old 2025 Lifecycle (and Why It Hurt at Scale)</h2>
+    <p class="lead">In 2025, every connection did a <strong>4-step dance</strong> and stored a <strong>Session ID</strong> in server RAM — like forcing a customer to always talk to the exact same cashier.</p>
+    <pre>  1. Initialize   ("Hi, I speak MCP v1")
+         │
+         ▼
+  2. Discover     ("What tools do you expose?")
+         │
+         ▼
+  3. Tool Call    ("Run send_email(...)")
+         │
+         ▼
+  4. Session ID   (Server 1 holds state in RAM)
+                  ──► Req 2 hits Server 7 ──► LOST STATE ✗</pre>
+    <figure>
+      <img src="./images/mcp/07-original-mcp-lifecycle.jpg" alt="Original 4-step MCP lifecycle">
+      <figcaption>The original 2025 lifecycle: Initialization, Discovery, Request/Response, and Session.</figcaption>
+    </figure>
+    <figure>
+      <img src="./images/mcp/08-init-and-discovery.jpg" alt="Initialization and discovery handshake">
+      <figcaption>Handshake and discovery before any tool call could happen.</figcaption>
+    </figure>
+  </section>
+
+  <section id="ch5">
+    <div class="ch">Chapter 05 · 08:49–11:55</div>
+    <h2>API vs MCP vs Skill vs Plugin (4 Stacked Layers)</h2>
+    <p class="lead">These are <strong>NOT competitors</strong>. They stack like a meal box: <strong>API</strong> executes, <strong>MCP</strong> connects, <strong>Skill</strong> teaches the workflow, and <strong>Plugin</strong> bundles them into one install.</p>
+    <pre>  ┌─────────────────── PLUGIN (one-click bundle) ──────────────────┐
+  │   [ SKILL ]  "How to write our event reminder email"           │
+  │        │     (tone, required fields, checklist, scripts)       │
+  │        ▼                                                       │
+  │   [ MCP ]    "Standard plug to discover &amp; call Gmail"          │
+  └────────┬───────────────────────────────────────────────────────┘
+           ▼
+      [ API ]    "Gmail's actual HTTP endpoint"</pre>
+    <figure>
+      <img src="./images/mcp/09-mcp-api-skills-plugins.jpg" alt="MCP vs API vs Skills vs Plugins diagram">
+      <figcaption>Four complementary layers in the same AI system.</figcaption>
+    </figure>
+    <figure>
+      <img src="./images/mcp/10-skill-mcp-api-stack.jpg" alt="Skill on top of MCP on top of API">
+      <figcaption>Skill (how the task should be done) → MCP (discover &amp; use) → API (external app).</figcaption>
+    </figure>
+  </section>
+
+  <section id="ch6">
+    <div class="ch">Chapter 06 · 11:55–13:48 · 2026-07-28 Spec</div>
+    <h2>Change #1: Stateless MCP (Postcard Model)</h2>
+    <p class="lead">In <strong>July 2026</strong>, MCP deleted the <code>initialize</code> handshake and <code>Mcp-Session-Id</code>. Every request is now a <strong>self-contained postcard</strong> carrying its own metadata.</p>
+    <ul>
+      <li><strong>Inline metadata:</strong> Version and capabilities ride inside <code>_meta</code> on every request.</li>
+      <li><strong>Header-based routing:</strong> <code>Mcp-Method</code> and <code>Mcp-Name</code> HTTP headers let load balancers route and rate-limit traffic without parsing JSON bodies.</li>
+      <li><strong>Explicit discovery:</strong> Clients call <code>server/discover</code> when they need tool metadata.</li>
+    </ul>
+    <pre>  2025 (stateful)                       2026-07-28 (stateless)
+  ───────────────                       ──────────────────────
+  Req 1 ──► Server 1 (stores state)     Req 1 ──► Server 1 (self-contained ✓)
+  Req 2 ──► Server 7 (FAIL ✗)           Req 2 ──► Server 7 (WORKS ✓)
+                                        Req 3 ──► Server 9 (WORKS ✓)</pre>
+  </section>
+
+  <section id="ch7">
+    <div class="ch">Chapter 07 · 13:48–15:09 · 2026-07-28 Spec</div>
+    <h2>Change #2: Multi-Round Trip Requests (MRTR)</h2>
+    <p class="lead">If the server has no memory, how does it ask <em>"Are you sure you want to email 500 people?"</em> It closes request #1 with a <strong>signed sticky note</strong> (<code>input_required</code> + continuation handle).</p>
+    <pre>  Client ──► Server 1: "Email all 500 registrants"
+  Client ◄── Server 1: { status: "input_required", handle: "sig_abc" }
+                       (HTTP connection CLOSES — no waiting!)
+         │
+    [ User clicks YES ]
+         │
+  Client ──► Server 10: { input: "YES", handle: "sig_abc" }
+  Client ◄── Server 10: { status: "done", sent: 500 }  ✓</pre>
+  </section>
+
+  <section id="ch8">
+    <div class="ch">Chapter 08 · 15:09–16:11 · 2026-07-28 Spec</div>
+    <h2>Change #3: MCP Tasks (Pizza-Tracker Model)</h2>
+    <p class="lead">Long agent jobs (big repos, deep research, batch jobs) take minutes or hours. <strong>MCP Tasks</strong> returns a <strong>ticket ID</strong> right away and lives in the official extension <code>io.modelcontextprotocol/tasks</code>.</p>
+    <pre>  Client ──► Server: "Analyze 10,000 support tickets"
+  Client ◄── Server: { task_id: "t_42", status: "working" }  (instant!)
+         │
+         ├──► tasks/get("t_42")     ──► 40% done
+         ├──► tasks/get("t_42")     ──► 85% done
+         └──► tasks/get("t_42")     ──► COMPLETE + result ✓
+         (or tasks/update / tasks/cancel anytime)</pre>
+  </section>
+
+  <section id="ch9">
+    <div class="ch">Chapter 09 · 16:11–17:35 · 2026-07-28 Spec</div>
+    <h2>Change #4: Security &amp; Enterprise-Managed Auth (EMA)</h2>
+    <p class="lead">Instead of 1,000 employees clicking <em>"Allow"</em> on random MCP servers, <strong>Enterprise-Managed Auth</strong> lets IT approve and monitor servers once via the company IdP.</p>
+    <ul>
+      <li><strong>Client ID Metadata Documents (CIMD):</strong> Replaces dynamic client registration with static, verifiable identity docs.</li>
+      <li><strong>Strict <code>iss</code> validation:</strong> Proves exactly which auth server issued a token (blocks mix-up attacks).</li>
+      <li><strong>Resource Indicators (RFC 8707):</strong> A token issued for Slack MCP cannot be replayed against Gmail MCP.</li>
+    </ul>
+    <pre>  1,000 Employees ──► Company IdP / Allowlist (EMA)
+                             │  verifies: iss + CIMD + RFC 8707 scope
+                             ├──► Approved: Gmail MCP   ✓
+                             ├──► Approved: GitHub MCP  ✓
+                             └──► Blocked:  Random MCP  ✗</pre>
+    <figure>
+      <img src="./images/mcp/13-mcp-2026-four-shifts.jpg" alt="Four major MCP 2026 shifts">
+      <figcaption>The 4 shifts: Stateless, Tasks, Security &amp; Authorization, and Production-ready extensions.</figcaption>
+    </figure>
+    <figure>
+      <img src="./images/mcp/14-enterprise-managed-auth.jpg" alt="Enterprise-managed authorization">
+      <figcaption>Central IT approves a vetted set of MCP servers for the entire company.</figcaption>
+    </figure>
+  </section>
+
+  <section id="ch10">
+    <div class="ch">Chapter 10 · 17:35–19:45 · Production Ready</div>
+    <h2>Extensions, MCP Apps &amp; Caching</h2>
+    <p class="lead"><strong>2025</strong> was about connecting tools. <strong>2026</strong> is about running reliably at scale: modular <strong>Extensions</strong>, interactive <strong>MCP Apps</strong>, and tool-list <strong>Caching</strong>.</p>
+    <pre>  CORE MCP (small, stateless, fast)
+    ├── Extension: Tasks             (long background jobs)
+    ├── Extension: Enterprise Auth   (central IT allowlist)
+    ├── Extension: MCP Apps          (interactive dashboards &amp; forms)
+    └── Caching                      (reuse tool lists instead of re-fetching)</pre>
+    <figure>
+      <img src="./images/mcp/15-extensions-apps-ecosystem.jpg" alt="MCP extensions and apps ecosystem">
+      <figcaption>Optional capabilities live cleanly as modular extensions outside the core protocol.</figcaption>
+    </figure>
+    <figure>
+      <img src="./images/mcp/16-mcp-2025-vs-2026.jpg" alt="MCP 2025 vs 2026 mindset shift">
+      <figcaption>2025: standard way to connect. 2026: completely different — built for production scale.</figcaption>
+    </figure>
+    <a class="next-link" href="./index.html#mcp2026">Test yourself on the #mcp2026 flashcards →</a>
+  </section>
+</main>
+
+<footer>Continuous Learning · MCP 2026 Deep-Dive Guide</footer>
+</body>
+</html>
